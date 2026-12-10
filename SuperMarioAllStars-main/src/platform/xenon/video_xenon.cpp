@@ -1181,14 +1181,18 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
   for (uint32_t c = 0x20; c < 0x7F; c++) cps.push_back(c);
   for (uint32_t c = 0xA1; c < 0x100; c++)
     if (c != 0xAD) cps.push_back(c);
+  for (uint32_t c = 0x0400; c <= 0x045F; c++) cps.push_back(c);
   for (uint32_t c : kExtraCps) cps.push_back(c);
   Face* fc = &face(title ? 0 : bold ? 2 : 1);
   if (!fc->ok && !title) fc = &face(1);
   if (!fc->ok) fc = &face(2);
   if (!fc->ok) return false;
   const stbtt_fontinfo* info = &fc->info;
+  Face* fallbackFace = &face(title ? 1 : (bold ? 2 : 1));
+  const stbtt_fontinfo* fallbackInfo = fallbackFace->ok ? &fallbackFace->info : info;
   // (FreeType's FT_Set_Pixel_Sizes: the em square at px pixels)
   const float scale = stbtt_ScaleForMappingEmToPixels(info, (float)std::max(1L, std::lround(px)));
+  const float fallbackScale = stbtt_ScaleForMappingEmToPixels(fallbackInfo, (float)std::max(1L, std::lround(px)));
   int asc = 0, desc = 0, gap = 0;
   stbtt_GetFontVMetrics(info, &asc, &desc, &gap);
   std::vector<int> meta(2 + cps.size() * 5, 0);
@@ -1198,20 +1202,32 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
   std::vector<uint8_t> tmp;
   for (size_t i = 0; i < cps.size(); i++) {
     int* m = &meta[2 + i * 5];
-    const int g = stbtt_FindGlyphIndex(info, (int)cps[i]);
+    const stbtt_fontinfo* glyphInfo = info;
+    float glyphScale = scale;
+    int g = stbtt_FindGlyphIndex(glyphInfo, (int)cps[i]);
+    // Luckiest Guy has no Cyrillic. Keep its Latin title glyphs and draw missing
+    // characters from bundled DejaVu Sans instead of replacing them with '?'.
+    if (g == 0 && cps[i] != ' ' && fallbackInfo != info) {
+      const int fallbackGlyph = stbtt_FindGlyphIndex(fallbackInfo, (int)cps[i]);
+      if (fallbackGlyph != 0) {
+        glyphInfo = fallbackInfo;
+        glyphScale = fallbackScale;
+        g = fallbackGlyph;
+      }
+    }
     if (g == 0 && cps[i] != ' ') {
       m[0] = -1;
       continue;
     }
     int adv = 0, lsb = 0;
-    stbtt_GetGlyphHMetrics(info, g, &adv, &lsb);
-    m[0] = (int)std::lround(adv * scale) * 64;  // (26.6, whole pixels as FreeType's hinted advances)
+    stbtt_GetGlyphHMetrics(glyphInfo, g, &adv, &lsb);
+    m[0] = (int)std::lround(adv * glyphScale) * 64;
     int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-    stbtt_GetGlyphBitmapBox(info, g, scale, scale, &x0, &y0, &x1, &y1);
+    stbtt_GetGlyphBitmapBox(glyphInfo, g, glyphScale, glyphScale, &x0, &y0, &x1, &y1);
     const int bw = x1 - x0, bh = y1 - y0;
     if (bw <= 0 || bh <= 0) continue;
     tmp.assign((size_t)bw * bh, 0);
-    stbtt_MakeGlyphBitmap(info, tmp.data(), bw, bh, bw, scale, scale, g);
+    stbtt_MakeGlyphBitmap(glyphInfo, tmp.data(), bw, bh, bw, glyphScale, glyphScale, g);
     const int w = bw + 2, h = bh + 2;  // (a pixel of room for the filtering each side)
     m[1] = x0 - 1;
     m[2] = y0 - 1;
