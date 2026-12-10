@@ -654,7 +654,8 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Axis 5 Right","Ось 5 вправо"},
     {"Axis 5 Left","Ось 5 влево"},
     {"Axis 6 Right","Ось 6 вправо"},
-    {"Axis 6 Left","Ось 6 влево"}
+    {"Axis 6 Left","Ось 6 влево"},
+    {"unbound","Не назначено"}
 };
   return table;
 }
@@ -731,6 +732,10 @@ std::string translateUi(const std::string& source) {
   replaceAll(" unlocked", " разблокировано");
   replaceAll(" Joypad", " — геймпад");
   replaceAll(" Keyboard", " — клавиатура");
+  replaceAll(" Play", " Играть");
+  replaceAll(" Erase", " Удалить");
+  replaceAll(" Load", " Загрузить");
+  replaceAll(" Back", " Назад");
 
   replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
   replaceAll(" Hz, ", " Гц, ");
