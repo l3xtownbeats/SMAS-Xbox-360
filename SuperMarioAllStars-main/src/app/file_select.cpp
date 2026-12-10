@@ -173,7 +173,7 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
   // the keys under a rule
   const float keysH = fSmall * kLine, footTop = in.bottom - keysH - pad * 0.4f;
   menu.drawRule(in.left, in.right, footTop, a);
-  text(rectF(in.left, in.bottom - keysH, in.right, in.bottom), hint, fSmall, false, k.keys, kAlignTrailing);
+  menu.text(Menu::widenUi(hint), rectF(in.left, in.bottom - keysH, in.right, in.bottom), fSmall, kWeightNormal, alpha(k.keys, a), kAlignTrailing);
   const float bottom = footTop - pad * 0.5f;
 
   // left: the cover
@@ -187,9 +187,9 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
     const char* names[2] = {"Files", "Save States"};
     float x = rx0;
     for (int t = 0; t < 2; t++) {
-      const float tw = measure(names[t], fBody, true);
+      const float tw = menu.measure(Menu::widenUi(names[t]), fBody, kWeightBold);
       const RectF r = rectF(x, y, x + tw, y + fBody * kLine);
-      text(r, names[t], fBody, true, t == tab_ ? k.tab : alpha(k.sub, 0.6f));
+      menu.text(Menu::widenUi(names[t]), r, fBody, kWeightBold, alpha(t == tab_ ? k.tab : k.sub, t == tab_ ? a : 0.6f * a), kAlignLeading, kParaCenter);
       if (t == tab_) cv->fillRect(rectF(r.left, r.bottom + 2, r.right, r.bottom + 2 + std::max(3.0f, H / 200.0f)), alpha(k.tab, a));
       x += tw + pad;
     }
@@ -218,17 +218,17 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
       const ColorF mainC = sel ? k.rowSel : k.text, subC = sel ? alpha(k.rowSel, 0.75f) : k.sub;
       const SaveFileInfo& f = files_[i];
       if (f.used) {
-        text(rectF(tx, r.top, rx1 - pad, cy + fBody * 0.15f), f.where, fBody, true, mainC, kAlignLeading, kParaFar);
+        menu.text(Menu::widenUi(f.where), rectF(tx, r.top, rx1 - pad, cy + fBody * 0.15f), fBody, kWeightBold, alpha(mainC, a), kAlignLeading, kParaFar);
         std::string sub = f.twoPlayers ? "2 Players" : "1 Player";
         if (game_ != GameId::SMB1) sub = "Saved progress";
         if (f.secondQuest) sub += "   \xE2\x80\xA2   Second Quest";
-        text(rectF(tx, cy + fBody * 0.2f, rx1 - pad, r.bottom), sub, fSmall, false, subC, kAlignLeading, kParaNear);
+        menu.text(Menu::widenUi(sub), rectF(tx, cy + fBody * 0.2f, rx1 - pad, r.bottom), fSmall, kWeightNormal, alpha(subC, a), kAlignLeading, kParaNear);
         if (f.secondQuest) {
           const float sr = rowH * 0.16f;
           menu.star(rx1 - pad - sr, cy, sr, alpha(hex(0xFFFFD400), a), alpha(hex(0xFF3A1D0E), a), std::max(1.0f, H / 700.0f));
         }
       } else {
-        text(rectF(tx, r.top, rx1 - pad, r.bottom), "New Game", fBody, false, sel ? k.rowSel : k.sub);
+        menu.text(Menu::widenUi("New Game"), rectF(tx, r.top, rx1 - pad, r.bottom), fBody, kWeightNormal, alpha(sel ? k.rowSel : k.sub, a));
       }
     }
   } else {
@@ -252,7 +252,7 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
         cv->drawImage(st.image, rectF(ix, iy, ix + dw, iy + dh), a, true);
       }
       const std::string label = std::to_string(s) + "   " + (st.used ? st.when : std::string("Empty"));
-      text(rectF(t.left + pad * 0.3f, t.bottom - lineH, t.right - pad * 0.3f, t.bottom), label, fSmall, sel,
+      menu.text(Menu::widenUi(label), rectF(t.left + pad * 0.3f, t.bottom - lineH, t.right - pad * 0.3f, t.bottom), fSmall, sel ? kWeightBold : kWeightNormal, alpha(sel ? k.rowSel : st.used ? k.text : k.sub, a), kAlignCenter);
            sel ? k.rowSel : st.used ? k.text : k.sub, kAlignCenter);
     }
   }
