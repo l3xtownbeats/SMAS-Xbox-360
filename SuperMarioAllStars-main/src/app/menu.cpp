@@ -828,7 +828,7 @@ void Menu::draw(int w, int h, float anim) {
         break;
       }
       case MenuItem::Choice: {
-        if (it.valueText) val = widen(it.valueText());
+        if (it.valueText) val = widenUi(it.valueText());
         else if (it.get && it.options) {
           auto o = it.options();
           int v = it.get();
@@ -839,7 +839,7 @@ void Menu::draw(int w, int h, float anim) {
       }
       case MenuItem::Slider: {
         int c = it.get ? it.get() : 0;
-        std::wstring txt = it.valueText ? widen(it.valueText()) : std::to_wstring(c) + widen(it.suffix);
+        std::wstring txt = it.valueText ? widenUi(it.valueText()) : std::to_wstring(c) + widenUi(it.suffix);
         float bw = pw * 0.22f, bh = std::max(3.0f, H / 200.0f);
         float numW = measure(L"000 ms", sizeBody, false) + pad * 0.45f;  // (the value, clear of the knob)
         float f = it.maxV > it.minV ? (float)(c - it.minV) / (it.maxV - it.minV) : 0;
@@ -875,11 +875,11 @@ void Menu::draw(int w, int h, float anim) {
           val = L"Нажмите…";
           vcol = retro ? rgb(kRetroGold, a) : story ? rgb(0xC0281E, a) : withA(accent_, a);
         } else if (it.valueText) {
-          val = widen(it.valueText());
+          val = widenUi(it.valueText());
         }
         break;
       default:
-        if (it.valueText) val = widen(it.valueText());
+        if (it.valueText) val = widenUi(it.valueText());
         break;
     }
     if (retro && sel) col = vcol = rgb(kRetroGold, a);
