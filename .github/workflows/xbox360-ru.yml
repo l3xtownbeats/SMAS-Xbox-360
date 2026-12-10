@@ -7,6 +7,7 @@ on:
       - ru-interface-localization
     paths:
       - "SuperMarioAllStars-main/src/app/menu.cpp"
+      - "SuperMarioAllStars-main/src/app/app.cpp"
       - "SuperMarioAllStars-main/src/platform/xenon/video_xenon.cpp"
       - "SuperMarioAllStars-main/xenon/CMakeLists.txt"
       - ".github/workflows/xbox360-ru.yml"
@@ -26,6 +27,53 @@ jobs:
     steps:
       - name: Checkout localization branch
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enforce localization-only change scope
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          allowed = {
+              ".github/workflows/xbox360-ru.yml",
+              "README_RU_XBOX360.md",
+              "SuperMarioAllStars-main/src/app/app.cpp",
+              "SuperMarioAllStars-main/src/app/menu.cpp",
+              "SuperMarioAllStars-main/src/platform/xenon/video_xenon.cpp",
+              "SuperMarioAllStars-main/xenon/CMakeLists.txt",
+          }
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", "origin/main...HEAD"], text=True
+          ).splitlines())
+          unexpected = sorted(changed - allowed)
+          if unexpected:
+              print("Unexpected files outside the UI localization scope:", *unexpected, sep="\\n")
+              sys.exit(1)
+          forbidden = [p for p in changed if any(x in p for x in
+              ("/core/", "/game/", "/audio", "/input_", "/roms/", "/assets/"))]
+          if forbidden:
+              print("Protected game/audio/input/data paths changed:", *forbidden, sep="\\n")
+              sys.exit(1)
+          print("Scope OK. Changed files:", *sorted(changed), sep="\\n  ")
+          PY
+
+      - name: Check Russian interface sources
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          menu = Path("SuperMarioAllStars-main/src/app/menu.cpp").read_text(encoding="utf-8")
+          video = Path("SuperMarioAllStars-main/src/platform/xenon/video_xenon.cpp").read_text(encoding="utf-8")
+          app = Path("SuperMarioAllStars-main/src/app/app.cpp").read_text(encoding="utf-8")
+          cmake = Path("SuperMarioAllStars-main/xenon/CMakeLists.txt").read_text(encoding="utf-8")
+          required = ("Настройки", "Достижения", "Музыкальный плеер", "Ё", "ё", "Достижение получено")
+          missing = [s for s in required if s not in menu]
+          assert not missing, f"Missing Russian UI strings: {missing}"
+          assert "0x0400; c <= 0x045F" in video, "Cyrillic font atlas range missing"
+          assert "fallbackInfo" in video and "hasCyrillic" in menu, "Cyrillic font fallback missing"
+          assert 'menu.text(L"Загрузка"' in app, "Russian loading overlay missing"
+          assert "SMAS_LANGUAGE_RU=1" in cmake, "Russian Xbox target define missing"
+          print("Source checks passed: Russian labels, Ё/ё, Cyrillic font fallback and target define.")
+          PY
 
       - name: Install build dependencies
         run: |
@@ -61,7 +109,7 @@ jobs:
       - name: Build vulkan4xenon
         run: |
           cd vulkan4xenon-main
-          make -j2 XSDK=../xsdk-main
+          make -j2 XSDK=../xsdk-main build/libvulkan4xenon.a
 
       - name: Build SDL for Xbox 360
         run: |
@@ -69,7 +117,7 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" \
             -DXSDK_TOOLCHAIN="$HOME/xsdk-gcc" \
             -DCMAKE_BUILD_TYPE=Release
-          cmake --build SDL-xenon-xenon/build-xsdk --parallel 2
+          cmake --build SDL-xenon-xenon/build-xsdk --target SDL3-static --parallel 2
 
       - name: Configure and compile Russian Xbox 360 title
         run: |
@@ -86,15 +134,26 @@ jobs:
           RELEASE_DIR="build-xenon/release/SuperMarioAllStars-x360-1.0-ru"
           cp README_RU_XBOX360.md "$RELEASE_DIR/README_RU.txt"
           python3 - <<'PY'
-          import os, shutil
+          import hashlib, os, shutil, zipfile
           folder = "build-xenon/release/SuperMarioAllStars-x360-1.0-ru"
+          xex = os.path.join(folder, "SuperMarioAllStars.xex")
+          assert os.path.isfile(xex) and os.path.getsize(xex) > 1024 * 1024, "XEX is missing or unexpectedly small"
+          digest = hashlib.sha256(open(xex, "rb").read()).hexdigest()
+          with open(os.path.join(folder, "BUILD_INFO.txt"), "w", encoding="utf-8", newline="\\n") as f:
+              f.write("Super Mario All-Stars RU for Xbox 360 (RGH/JTAG)\\n")
+              f.write("Source commit: " + os.environ.get("GITHUB_SHA", "unknown") + "\\n")
+              f.write("XEX SHA-256: " + digest + "\\n")
+              f.write("ROM is not included and was not modified.\\n")
+              f.write("Only interface strings and Cyrillic glyph rendering were changed.\\n")
           output = "build-xenon/release/SuperMarioAllStars_RU_Xbox360"
-          shutil.make_archive(output, "zip", root_dir=folder)
-          archive = output + ".zip"
-          with open(archive, "rb") as f:
-              sig = f.read(4)
-          assert sig[:2] == b"PK", "ZIP signature check failed"
+          archive = shutil.make_archive(output, "zip", root_dir=folder)
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              assert bad is None, f"ZIP CRC check failed at {bad}"
+              assert "SuperMarioAllStars.xex" in z.namelist(), "XEX not included"
+              assert "README_RU.txt" in z.namelist(), "Russian installation guide not included"
           print(f"PACKAGED: {archive} ({os.path.getsize(archive)} bytes)")
+          print(f"XEX SHA-256: {digest}")
           PY
           sha256sum build-xenon/release/SuperMarioAllStars_RU_Xbox360.zip
           sha1sum build-xenon/release/SuperMarioAllStars-x360-1.0-ru/SuperMarioAllStars.xex
