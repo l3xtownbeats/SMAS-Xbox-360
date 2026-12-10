@@ -114,4 +114,4 @@ Una línea por tarea; el detalle está en `docs/tasks/`.
   Fight (fuera `elf2xex_spa.py`), `publish_release.sh` y las notas de la 1.0 para el release de GitHub.
 - 0047 (2026-11-12) — Run 043: instalación limpia en la consola, el nombre sale en Aurora. Hito 10 cerrado: versión
   1.0.
-- 0048 (2026-12-11) — Corregir la selección de la interfaz de audio Xbox en la App; pendiente de CI y prueba en consola.
+- 0048 (2026-12-11) — Corregir la selección de la interfaz de audio Xbox en la App; pendiente de CI y prueba en consola.- 0049 (2026-12-11) — Прототип первого текста SMB3: отдельный кириллический 2bpp-шрифт, проверяемый генератор IPS; не полный перевод.
