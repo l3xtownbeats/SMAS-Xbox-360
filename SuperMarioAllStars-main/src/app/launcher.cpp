@@ -308,7 +308,7 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
   const int bootChosen = N > 0 ? cards_[(sel_ < N ? sel_ : lastCard_) % N] : -1;
   for (int k = 0; k < N; k++) {
     int i = cards_[(lastCard_ + k) % N];
-    if (!allowBackgroundWork && i != bootChosen) continue;
+    if (!allowBackgroundWork && (!sound || i != bootChosen)) continue;
     Preview& p = prev_[i];
     if (hasCover(i)) continue;  // (its cover instead)
     if (!p.snes && rom_) startPreview(i);
