@@ -665,7 +665,7 @@ void App::drawLoadingCard(int w, int h) {
   const float base = std::min(H, W * 0.75f), fSmall = std::round(base / 36), fBig = std::round(base / 20);
   const float pw = std::min(W * 0.62f, H * 1.15f), ph = H * 0.46f;
   const RectF panel = rectF((W - pw) * 0.5f, (H - ph) * 0.5f, (W + pw) * 0.5f, (H + ph) * 0.5f);
-  const RectF in = menu.drawFrame(w, h, panel, Menu::widen(Launcher::cardTitle(loadCard)), a, false);
+  const RectF in = menu.drawFrame(w, h, panel, Menu::widenUi(Launcher::cardTitle(loadCard)), a, false);
   const float pad = H * 0.035f;
   const auto withA = [](ColorF c, float al) { return colorF(c.r, c.g, c.b, c.a * al); };
   const RectF coverR = rectF(in.left, in.top, in.left + (in.bottom - in.top) * 0.78f, in.bottom);
@@ -673,10 +673,10 @@ void App::drawLoadingCard(int w, int h) {
   const float x0 = coverR.right + pad, x1 = in.right;
   const float mid = (in.top + in.bottom) * 0.5f;
   const std::string where = loadWhere.empty() ? std::string("Starting") : loadWhere;
-  menu.text(Menu::widen(where), rectF(x0, in.top, x1, mid), fBig, true, withA(k.story ? k.text : k.rowSel, a), kAlignLeading,
+  menu.text(Menu::widenUi(where), rectF(x0, in.top, x1, mid), fBig, true, withA(k.story ? k.text : k.rowSel, a), kAlignLeading,
             kParaFar);
   if (!loadSub.empty())
-    menu.text(Menu::widen(loadSub), rectF(x0, mid + fSmall * 0.2f, x1, mid + fSmall * 1.6f), fSmall, false, withA(k.sub, a));
+    menu.text(Menu::widenUi(loadSub), rectF(x0, mid + fSmall * 0.2f, x1, mid + fSmall * 1.6f), fSmall, false, withA(k.sub, a));
   // the stars, hopping one after the other, and the word
   const float sr = fSmall * 0.45f, sy = in.bottom - sr * 2.2f;
   for (int i = 0; i < 3; i++) {
