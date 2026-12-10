@@ -572,6 +572,8 @@ std::string translateUi(const std::string& source) {
   };
   replaceAll("Xbox 360 Edition", "Версия для Xbox 360");
   replaceAll("Super Nintendo classics", "Классика Super Nintendo");
+  replaceAll("1-2 Players", "1–2 игрока");
+  replaceAll("1 Player", "1 игрок");
   replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
   replaceAll(" Hz, ", " Гц, ");
   replaceAll(" in-between", " промежуточных кадров");
