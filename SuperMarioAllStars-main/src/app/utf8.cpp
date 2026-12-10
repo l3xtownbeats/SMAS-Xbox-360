@@ -528,6 +528,12 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Xbox 360 Edition","Версия для Xbox 360"},
     {"←→ Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (B) Играть    F11 Полный экран    Esc Выход"},
     {"←→ Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (A) Играть    F11 Полный экран    Esc Выход"},
+    {"Starting","Запуск..."},
+    {"Files","Файлы"},
+    {"Save States","Быстрые сохранения"},
+    {"2 Players","2 игрока"},
+    {"Saved progress","Прогресс сохранён"},
+    {"Second Quest","Второй квест"}
     {"Mouser","Маузер"}
   };
   return table;
@@ -584,12 +590,18 @@ std::string translateUi(const std::string& source) {
   replaceAll("Super Nintendo classics", "Классика Super Nintendo");
   replaceAll("1-2 Players", "1–2 игрока");
   replaceAll("1 Player", "1 игрок");
+  replaceAll("Second Quest", "Второй квест");
+  replaceAll("Empty", "Пусто");
   replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
   replaceAll(" Hz, ", " Гц, ");
   replaceAll(" in-between", " промежуточных кадров");
   if (adjusted.size() > 3 && adjusted.compare(adjusted.size() - 3, 3, " Hz") == 0)
     adjusted.replace(adjusted.size() - 3, 3, " Гц");
   if (adjusted != source) return adjusted;
+  const std::string availableSuffix = " available";
+  if (source.size() > availableSuffix.size() && source[0] == 'v' &&
+      source.compare(source.size() - availableSuffix.size(), availableSuffix.size(), availableSuffix) == 0)
+    return "Доступна версия " + source.substr(1, source.size() - 1 - availableSuffix.size());
   static const std::pair<const char*, const char*> prefixes[] = {
     {"Choose Cover: ", "Выбрать обложку: "}, {"Get Version ", "Загрузить версию "},
     {"Version ", "Версия "}, {"Update available: v", "Доступно обновление: v"},
