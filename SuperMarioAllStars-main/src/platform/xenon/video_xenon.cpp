@@ -1188,7 +1188,7 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
   if (!fc->ok) fc = &face(2);
   if (!fc->ok) return false;
   const stbtt_fontinfo* info = &fc->info;
-  Face* fallbackFace = &face(title ? 1 : (bold ? 2 : 1));
+  Face* fallbackFace = &face(title ? 2 : (bold ? 2 : 1));
   const stbtt_fontinfo* fallbackInfo = fallbackFace->ok ? &fallbackFace->info : info;
   // (FreeType's FT_Set_Pixel_Sizes: the em square at px pixels)
   const float scale = stbtt_ScaleForMappingEmToPixels(info, (float)std::max(1L, std::lround(px)));
