@@ -135,6 +135,7 @@ public:
   void star(float cx, float cy, float r, ColorF fill, ColorF edge, float edgeW) { drawStar(cx, cy, r, fill, edge, edgeW); }
   ColorF accent() const { return accent_; }
   static std::wstring widen(const std::string& s);
+  static std::wstring widenUi(const std::string& s);
 #ifdef SMAS_XENON
   // The style's look for screens of their own (the file select, the loading card), as its pages have it.
   struct Skin {
