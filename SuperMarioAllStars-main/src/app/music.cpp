@@ -385,13 +385,13 @@ void MusicPlayer::drawVisualizer(Menu& menu, Canvas* cv, RectF r, bool large) {
             colorF(1, 1, 1));
   y += 40 * s;
   const std::string from = playing_ && msuOn_ ? "  \xE2\x80\xA2  " + msuName_ : std::string();
-  menu.text(Menu::widenUi(bankName(curBank_) + from), rectF(r.left + pad, y, r.right - pad, y + 28 * s), 18 * s, false,
+  menu.text(Menu::widen(bankName(curBank_) + from), rectF(r.left + pad, y, r.right - pad, y + 28 * s), 18 * s, false,
             colorF(0.7f, 0.74f, 0.85f));
   y += 30 * s;
   char tbuf[32];
   int secs = (int)playTime_;
   snprintf(tbuf, sizeof tbuf, "%d:%02d", secs / 60, secs % 60);
-  menu.text(Menu::widenUi(playing_ ? tbuf : "--:--"), rectF(r.left + pad, y, r.right - pad, y + 26 * s), 18 * s,
+  menu.text(Menu::widen(playing_ ? tbuf : "--:--"), rectF(r.left + pad, y, r.right - pad, y + 26 * s), 18 * s,
             false, colorF(0.55f, 0.9f, 0.6f));
   y += 36 * s;
   // 8 voice level bars
