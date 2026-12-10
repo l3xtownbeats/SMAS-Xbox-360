@@ -53,7 +53,7 @@ jobs:
 
       - name: Build vulkan4xenon
         working-directory: ${{ github.workspace }}/vulkan4xenon-main
-        run: make -j2 XSDK=../xsdk-main TOOLCHAIN="$HOME/xsdk-gcc/bin/powerpc-xsdk-elf-"
+        run: make -j2 build/libvulkan4xenon.a XSDK=../xsdk-main TOOLCHAIN="$HOME/xsdk-gcc/bin/powerpc-xsdk-elf-"
 
       - name: Build SDL-xenon
         working-directory: ${{ github.workspace }}/SDL-xenon-xenon
