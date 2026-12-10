@@ -1616,6 +1616,7 @@ std::shared_ptr<MenuPage> App::pageCredits() {
     };
     pg.items.push_back(MenuItem::separator("Xbox 360 port"));
     credit("Ported by", "Ttano", "The port of the PC port to the Xbox 360.");
+    credit("Локализация на русский язык", "L3XTOWN", "Перевод интерфейса и русская локализация проекта.");
     pg.items.push_back(MenuItem::separator("Built with"));
     credit("xsdk", "Xbox 360 homebrew SDK", "The toolchain and system library.");
     credit("vulkan4xenon", "Vulkan on Xenos", "The graphics.");
