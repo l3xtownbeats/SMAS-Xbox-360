@@ -91,6 +91,7 @@ private:
     int image = 0, imageH = 0;  // (made on the canvas of imageEpoch_)
     bool fresh = false;         // a new picture drawn since the image was last updated
     int owed = 0;               // (a card not chosen: frames still to run, see runPreviews)
+    unsigned audioDrawPhase = 0; // halve selected preview rendering while its launcher music plays
   };
   int drawTurn_ = 0;  // (whose turn it is of the cards not chosen to draw a picture: see runPreviews)
   Preview prev_[kCards + 1];

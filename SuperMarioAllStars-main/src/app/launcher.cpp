@@ -347,7 +347,12 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
     Preview& p = prev_[chosen];
     p.owed = 0;
     for (int f = 0; f < frames; f++) {
-      const bool draw = f == frames - 1;
+      bool draw = f == frames - 1;
+#ifdef SMAS_XENON
+      // The selected card keeps producing every audio frame, but its picture is enough at 30 Hz.
+      // This gives the SDL audio stream more CPU time on the Xbox 360 without slowing emulation.
+      if (sound && chosen == soundCard_) draw = draw && ((p.audioDrawPhase++ & 1u) == 0);
+#endif
       p.snes->ppu.skipRender = !draw;
       stepPreview(p);
       if (draw) p.fresh = true;
