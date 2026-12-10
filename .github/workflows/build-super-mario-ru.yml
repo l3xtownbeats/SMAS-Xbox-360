@@ -82,9 +82,14 @@ jobs:
           mkdir -p build-xenon/release
           cp build-xenon/SuperMarioAllStars.xex build-xenon/release/SuperMarioAllStars_RU.xex
           cp INSTALL_RU.txt build-xenon/release/INSTALL_RU.txt
-          (cd build-xenon/release && sha256sum SuperMarioAllStars_RU.xex > SHA256SUMS.txt)
+          cp LICENSE build-xenon/release/LICENSE_XBOX360_PORT.txt
+          cp SuperMarioAllStars-main/LICENSE build-xenon/release/LICENSE_PC_PORT.txt
+          cp THIRD_PARTY_NOTICES.txt build-xenon/release/THIRD_PARTY_NOTICES.txt
+          cp SuperMarioAllStars-main/third_party/fonts/DejaVu-LICENSE.txt build-xenon/release/DEJAVU_FONT_LICENSE.txt
+          cp SuperMarioAllStars-main/third_party/fonts/LICENSE.txt build-xenon/release/LUCKIEST_GUY_LICENSE.txt
           test "$(stat -c %s build-xenon/release/SuperMarioAllStars_RU.xex)" -gt 1000000
-          (cd build-xenon/release && zip -9 -q SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip SuperMarioAllStars_RU.xex INSTALL_RU.txt SHA256SUMS.txt)
+          (cd build-xenon/release && sha256sum SuperMarioAllStars_RU.xex INSTALL_RU.txt LICENSE_XBOX360_PORT.txt LICENSE_PC_PORT.txt THIRD_PARTY_NOTICES.txt DEJAVU_FONT_LICENSE.txt LUCKIEST_GUY_LICENSE.txt > SHA256SUMS.txt)
+          (cd build-xenon/release && zip -9 -q SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip SuperMarioAllStars_RU.xex INSTALL_RU.txt LICENSE_XBOX360_PORT.txt LICENSE_PC_PORT.txt THIRD_PARTY_NOTICES.txt DEJAVU_FONT_LICENSE.txt LUCKIEST_GUY_LICENSE.txt SHA256SUMS.txt)
           unzip -t build-xenon/release/SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip
           sha256sum build-xenon/release/SuperMarioAllStars_RU.xex build-xenon/release/SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip
 
@@ -97,5 +102,10 @@ jobs:
             SMAS-Xbox-360/build-xenon/release/SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip
             SMAS-Xbox-360/build-xenon/release/INSTALL_RU.txt
             SMAS-Xbox-360/build-xenon/release/SHA256SUMS.txt
+            SMAS-Xbox-360/build-xenon/release/LICENSE_XBOX360_PORT.txt
+            SMAS-Xbox-360/build-xenon/release/LICENSE_PC_PORT.txt
+            SMAS-Xbox-360/build-xenon/release/THIRD_PARTY_NOTICES.txt
+            SMAS-Xbox-360/build-xenon/release/DEJAVU_FONT_LICENSE.txt
+            SMAS-Xbox-360/build-xenon/release/LUCKIEST_GUY_LICENSE.txt
           if-no-files-found: error
           retention-days: 30
