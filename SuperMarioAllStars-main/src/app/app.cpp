@@ -665,7 +665,7 @@ void App::drawLoadingCard(int w, int h) {
   const float base = std::min(H, W * 0.75f), fSmall = std::round(base / 36), fBig = std::round(base / 20);
   const float pw = std::min(W * 0.62f, H * 1.15f), ph = H * 0.46f;
   const RectF panel = rectF((W - pw) * 0.5f, (H - ph) * 0.5f, (W + pw) * 0.5f, (H + ph) * 0.5f);
-  const RectF in = menu.drawFrame(w, h, panel, Menu::widenUi(Launcher::cardTitle(loadCard)), a, false);
+  const RectF in = menu.drawFrame(w, h, panel, Menu::widen(Launcher::cardTitle(loadCard)), a, false);
   const float pad = H * 0.035f;
   const auto withA = [](ColorF c, float al) { return colorF(c.r, c.g, c.b, c.a * al); };
   const RectF coverR = rectF(in.left, in.top, in.left + (in.bottom - in.top) * 0.78f, in.bottom);
