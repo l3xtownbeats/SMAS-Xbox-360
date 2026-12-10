@@ -1983,10 +1983,14 @@ std::shared_ptr<MenuPage> App::pageControls() {
       else n += ": " + narrow(ps->name) + (ps->connected ? "" : " (отсоединён)");
       pads.push_back(n);
     }
-    pg.items.push_back(MenuItem::choice("Player 1 Uses", pads, [this]() { return cfg.padIndex[0]; },
-                                        [this](int v) { cfg.padIndex[0] = v; }));
-    pg.items.push_back(MenuItem::choice("Player 2 Uses", pads, [this]() { return cfg.padIndex[1]; },
-                                        [this](int v) { cfg.padIndex[1] = v; }));
+    MenuItem player1Pad = MenuItem::choice("Player 1 Uses", pads, [this]() { return cfg.padIndex[0]; },
+                                             [this](int v) { cfg.padIndex[0] = v; });
+    player1Pad.translateOptions = false;  // preserve the actual connected controller names
+    pg.items.push_back(player1Pad);
+    MenuItem player2Pad = MenuItem::choice("Player 2 Uses", pads, [this]() { return cfg.padIndex[1]; },
+                                             [this](int v) { cfg.padIndex[1] = v; });
+    player2Pad.translateOptions = false;
+    pg.items.push_back(player2Pad);
     pg.items.push_back(MenuItem::choice("Select Button", {"Opens Menu", "Tap: Game Select  -  Hold: Menu"},
                                         [this]() { return cfg.selectMode; },
                                         [this](int v) { cfg.selectMode = v; },

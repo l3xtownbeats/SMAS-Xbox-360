@@ -816,7 +816,7 @@ void Menu::draw(int w, int h, float anim) {
         }
         valRoom = sw + sh * 0.7f;
         if (it.valueText) {  // a note beside the switch (what the setting needs, ...)
-          std::wstring note = widenUi(it.valueText());
+          std::wstring note = it.translateValue ? widenUi(it.valueText()) : widen(it.valueText());
           float right = vx - sw - sh * 0.7f, left = lx + measure(label, sizeBody, sel) + sh;
           float room = std::max(0.0f, right - left);
           float w0 = measure(note, sizeBody, false);
@@ -828,18 +828,19 @@ void Menu::draw(int w, int h, float anim) {
         break;
       }
       case MenuItem::Choice: {
-        if (it.valueText) val = widen(it.valueText());
+        if (it.valueText) val = it.translateValue ? widenUi(it.valueText()) : widen(it.valueText());
         else if (it.get && it.options) {
           auto o = it.options();
           int v = it.get();
-          val = widenUi((v >= 0 && v < (int)o.size()) ? o[v] : "?");
+          const std::string option = (v >= 0 && v < (int)o.size()) ? o[v] : "?";
+          val = it.translateOptions ? widenUi(option) : widen(option);
         }
         if (sel) val = L"◀  " + val + L"  ▶";
         break;
       }
       case MenuItem::Slider: {
         int c = it.get ? it.get() : 0;
-        std::wstring txt = it.valueText ? widen(it.valueText()) : std::to_wstring(c) + widen(it.suffix);
+        std::wstring txt = it.valueText ? (it.translateValue ? widenUi(it.valueText()) : widen(it.valueText())) : std::to_wstring(c) + widen(it.suffix);
         float bw = pw * 0.22f, bh = std::max(3.0f, H / 200.0f);
         float numW = measure(L"000 ms", sizeBody, false) + pad * 0.45f;  // (the value, clear of the knob)
         float f = it.maxV > it.minV ? (float)(c - it.minV) / (it.maxV - it.minV) : 0;
@@ -876,11 +877,11 @@ void Menu::draw(int w, int h, float anim) {
           vcol = retro ? rgb(kRetroGold, a) : story ? rgb(0xC0281E, a) : withA(accent_, a);
         } else if (it.valueText) {
           // Binding names are UI labels; translate their wording without changing assignments.
-          val = widenUi(it.valueText());
+          val = it.translateValue ? widenUi(it.valueText()) : widen(it.valueText());
         }
         break;
       default:
-        if (it.valueText) val = widen(it.valueText());
+        if (it.valueText) val = it.translateValue ? widenUi(it.valueText()) : widen(it.valueText());
         break;
     }
     if (retro && sel) col = vcol = rgb(kRetroGold, a);

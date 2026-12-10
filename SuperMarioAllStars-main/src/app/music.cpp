@@ -434,25 +434,29 @@ std::shared_ptr<MenuPage> MusicPlayer::playerPage(Menu& menu) {
     pg.items.clear();
     std::vector<std::string> banks;
     for (int b = 0; b < kBankCount; b++) banks.push_back(shortBankName(b));
-    pg.items.push_back(MenuItem::choice("Collection", banks, [this]() { return curBank_; },
+    MenuItem collection = MenuItem::choice("Collection", banks, [this]() { return curBank_; },
                                         [this, mp](int v) {
                                           curBank_ = v;
                                           stop();
-                                          mp->refresh();  // show that collection's tracks
-                                        }));
+                                          mp->refresh();
+                                        });
+    collection.translateOptions = false;  // game and collection names remain original
+    pg.items.push_back(collection);
     pg.items.push_back(MenuItem::choice("After a Track", {"Stop", "Repeat", "Play Next"},
                                         [this]() { return afterTrack_; }, [this](int v) { afterTrack_ = v; },
                                         "Play Next moves on when a song ends (looping songs after 2 minutes)."));
     pg.items.push_back(MenuItem::action("Stop", [this]() { stop(); }));
     if (msu_) {
-      pg.items.push_back(MenuItem::choice(
+      MenuItem musicChoice = MenuItem::choice(
           "Music", {"Оригинал", msuName_}, [this]() { return usePack_ ? 1 : 0; },
           [this](int v) {
             usePack_ = v != 0;
-            if (playing_ && curId_) playId(curBank_, curId_, curTrack_);  // (the same song, the other way)
+            if (playing_ && curId_) playId(curBank_, curId_, curTrack_);
           },
           "The music pack's songs (chosen in Options > Audio), or the originals. Songs the pack doesn't have play "
-          "the original."));
+          "the original.");
+      musicChoice.translateOptions = false;  // preserve the user's actual music pack name
+      pg.items.push_back(musicChoice);
     }
     pg.items.push_back(MenuItem::separator("Tracks"));
     const auto& list = tracks(curBank_);
@@ -514,12 +518,14 @@ std::shared_ptr<MenuPage> MusicPlayer::soundSelectPage(Menu& menu) {
     pg.items.clear();
     std::vector<std::string> banks;
     for (int b = 0; b < kBankCount; b++) banks.push_back(shortBankName(b));
-    pg.items.push_back(MenuItem::choice("Sound Bank", banks, [this]() { return ssBank_; },
+    MenuItem bankChoice = MenuItem::choice("Sound Bank", banks, [this]() { return ssBank_; },
                                         [this](int v) {
                                           ssBank_ = v;
                                           ssMusic_ = std::min(ssMusic_, maxMusicId(v));
                                           stop();
-                                        }));
+                                        });
+    bankChoice.translateOptions = false;  // preserve original game/bank names
+    pg.items.push_back(bankChoice);
     MenuItem music = MenuItem::slider("Music", 1, 0x18, 1, [this]() { return ssMusic_; },
                                       [this](int v) { ssMusic_ = std::clamp(v, 1, maxMusicId(ssBank_)); });
     music.valueText = [this, hex]() {
@@ -528,6 +534,7 @@ std::shared_ptr<MenuPage> MusicPlayer::soundSelectPage(Menu& menu) {
         if (t.id == ssMusic_) name = std::string("  ") + t.name;
       return hex(ssMusic_) + name;
     };
+    music.translateValue = false;  // preserve the original soundtrack track name
     music.help = "Left/Right choose a number, Enter plays it.";
     music.onActivate = [this]() { playId(ssBank_, (uint8_t)ssMusic_, -1); };
     music.kind = MenuItem::Choice;

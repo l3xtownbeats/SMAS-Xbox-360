@@ -35,6 +35,8 @@ struct MenuItem {
   std::string suffix;
   bool wrap = true;
   bool translateLabel = true;  // false for literal soundtrack titles
+  bool translateOptions = true;  // false for device names, pack names or other literal option values
+  bool translateValue = true;    // false for literal valueText such as a music track name
 
   static MenuItem action(std::string l, std::function<void()> f, std::string h = "");
   static MenuItem submenu(std::string l, std::function<void()> f, std::string h = "");
