@@ -507,6 +507,17 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Super Mario Bros. 2","Super Mario Bros. 2"},
     {"Tryclyde","Трайклайд"},
     {"Fryguy","Фрайгай"},
+    {"1 Player","1 игрок"},
+    {"1-2 Players","1–2 игрока"},
+    {"its patch can't be read","не удалось прочитать патч"},
+    {"needs VSync","требуется вертикальная синхронизация"},
+    {"off with Black Frame Insertion","выключено при вставке чёрного кадра"},
+    {"♫ Playing","♫ Воспроизводится"},
+    {"<< Rewind","<< Перемотка"},
+    {">> Fast Forward",">> Ускорение"},
+    {"Xbox 360 Edition","Версия для Xbox 360"},
+    {"←→ Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (B) Играть    F11 Полный экран    Esc Выход"},
+    {"←→ Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (A) Играть    F11 Полный экран    Esc Выход"}
     {"Mouser","Маузер"}
   };
   return table;
@@ -546,6 +557,27 @@ std::string translateUi(const std::string& source) {
       return "Доступна версия " + v + " — выберите значок или Настройки > Загрузить версию " + latest;
     }
   }
+  // Dynamic display-rate notes retain their numeric values.
+  if (source.rfind("needs 120 Hz (now ", 0) == 0)
+    return "требуется 120 Гц (сейчас " + source.substr(18);
+  if (source.rfind("needs 100 Hz (now ", 0) == 0)
+    return "требуется 100 Гц (сейчас " + source.substr(18);
+  std::string adjusted = source;
+  auto replaceAll = [&](const std::string& from, const std::string& to) {
+    size_t pos = 0;
+    while ((pos = adjusted.find(from, pos)) != std::string::npos) {
+      adjusted.replace(pos, from.size(), to);
+      pos += to.size();
+    }
+  };
+  replaceAll("Xbox 360 Edition", "Версия для Xbox 360");
+  replaceAll("Super Nintendo classics", "Классика Super Nintendo");
+  replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
+  replaceAll(" Hz, ", " Гц, ");
+  replaceAll(" in-between", " промежуточных кадров");
+  if (adjusted.size() > 3 && adjusted.compare(adjusted.size() - 3, 3, " Hz") == 0)
+    adjusted.replace(adjusted.size() - 3, 3, " Гц");
+  if (adjusted != source) return adjusted;
   static const std::pair<const char*, const char*> prefixes[] = {
     {"Choose Cover: ", "Выбрать обложку: "}, {"Get Version ", "Загрузить версию "},
     {"Version ", "Версия "}, {"Update available: v", "Доступно обновление: v"},
