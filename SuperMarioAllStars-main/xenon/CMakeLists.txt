@@ -146,6 +146,8 @@ target_link_libraries(SuperMarioAllStars PRIVATE smascore SDL3::SDL3-static ${V4
 target_compile_options(SuperMarioAllStars PRIVATE -O2 -Wno-unused-parameter -Wno-sign-compare)
 target_compile_definitions(SuperMarioAllStars PRIVATE SMAS_TITLE_ID_HEX="${SMAS_TITLE_ID}"
   SMAS_TITLE_NAME="${SMAS_TITLE_NAME}")
+# The Xbox 360 target uses the Russian interface, without changing emulator or audio sources.
+target_compile_definitions(SuperMarioAllStars PRIVATE SMAS_LANGUAGE_RU=1)
 # (las fuentes van dentro del .xex: fonts_xenon.cpp las incluye con .incbin)
 set_source_files_properties(${SRC}/platform/xenon/fonts_xenon.cpp PROPERTIES
   COMPILE_DEFINITIONS "SMAS_FONT_DIR=\"${SMAS_FONTS}\""
