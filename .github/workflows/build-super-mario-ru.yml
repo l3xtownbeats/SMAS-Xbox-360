@@ -23,6 +23,11 @@ jobs:
         with:
           ref: ru-ui-localization
           path: SMAS-Xbox-360
+          fetch-depth: 0
+
+      - name: Check Russian text and UI-only change scope
+        working-directory: ${{ github.workspace }}/SMAS-Xbox-360
+        run: python3 tools/check_ru_ui.py
 
       - name: Install build dependencies
         run: |
