@@ -167,7 +167,7 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
   const float pw = std::min(W * 0.86f, H * 1.6f), ph = H * 0.84f;
   const float rise = (1.0f - a) * H * 0.04f;
   const RectF panel = rectF((W - pw) * 0.5f, (H - ph) * 0.5f + rise, (W + pw) * 0.5f, (H + ph) * 0.5f + rise);
-  const RectF in = menu.drawFrame(w, h, panel, Menu::widen(title_), a);
+  const RectF in = menu.drawFrame(w, h, panel, Menu::widenUi(title_), a);
   const float rad = k.retro ? 0.0f : k.story ? H * 0.02f : H * 0.012f, pad = H * 0.035f;
 
   // the keys under a rule
