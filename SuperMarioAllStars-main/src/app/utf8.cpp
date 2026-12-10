@@ -517,7 +517,7 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {">> Fast Forward",">> Ускорение"},
     {"Xbox 360 Edition","Версия для Xbox 360"},
     {"←→ Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (B) Играть    F11 Полный экран    Esc Выход"},
-    {"←→ Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (A) Играть    F11 Полный экран    Esc Выход"}
+    {"←→ Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (A) Играть    F11 Полный экран    Esc Выход"},
     {"Mouser","Маузер"}
   };
   return table;
