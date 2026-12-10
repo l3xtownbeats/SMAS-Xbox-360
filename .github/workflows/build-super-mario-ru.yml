@@ -1,0 +1,97 @@
+name: Build Super Mario All-Stars RU for Xbox 360
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ru-ui-localization
+
+permissions:
+  contents: read
+
+jobs:
+  build-xex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout localized fork
+        uses: actions/checkout@v4
+        with:
+          ref: ru-ui-localization
+          path: SMAS-Xbox-360
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev curl xz-utils patch python3 cmake ninja-build git qemu-user g++-powerpc-linux-gnu zip
+
+      - name: Clone Xbox SDK and platform dependencies
+        working-directory: ${{ github.workspace }}
+        run: |
+          git clone --depth 1 https://github.com/xenosworks/xsdk.git xsdk-main
+          git clone --depth 1 https://github.com/xenosworks/vulkan4xenon.git vulkan4xenon-main
+          git clone --depth 1 --branch xenon https://github.com/xenosworks/SDL-xenon.git SDL-xenon-xenon
+          git clone --depth 1 --branch xenon https://github.com/xenosworks/glslang-xenon.git glslang-xenon
+
+      - name: Build patched Xbox 360 PowerPC toolchain
+        working-directory: ${{ github.workspace }}/xsdk-main
+        env:
+          PREFIX: ${{ github.workspace }}/xsdk-gcc
+          WORK: ${{ runner.temp }}/xsdk-gcc-work
+          JOBS: 2
+        run: tools/toolchain/build.sh
+
+      - name: Build Xbox shader compiler
+        working-directory: ${{ github.workspace }}/glslang-xenon
+        run: |
+          python3 update_glslang_sources.py
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_OPT=ON -DSPIRV_SKIP_EXECUTABLES=ON -DGLSLANG_TESTS=OFF
+          cmake --build build --parallel 2
+          cp build/StandAlone/glslang ../xsdk-gcc/bin/glslang
+
+      - name: Build xsdk
+        working-directory: ${{ github.workspace }}/xsdk-main
+        run: make -j2
+
+      - name: Build vulkan4xenon
+        working-directory: ${{ github.workspace }}/vulkan4xenon-main
+        run: make -j2 XSDK=../xsdk-main
+
+      - name: Build SDL-xenon
+        working-directory: ${{ github.workspace }}/SDL-xenon-xenon
+        run: |
+          cmake -S . -B build-xsdk -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/xsdk-main/cmake/xsdk.cmake \
+            -DXSDK_TOOLCHAIN=${{ github.workspace }}/xsdk-gcc \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-xsdk --parallel 2
+
+      - name: Configure and build localized XEX
+        working-directory: ${{ github.workspace }}/SMAS-Xbox-360
+        run: |
+          cmake -S SuperMarioAllStars-main/xenon -B build-xenon -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/xsdk-main/cmake/xsdk.cmake \
+            -DXSDK_TOOLCHAIN=${{ github.workspace }}/xsdk-gcc \
+            -DSDL3_DIR=${{ github.workspace }}/SDL-xenon-xenon/build-xsdk \
+            -DV4X_DIR=${{ github.workspace }}/vulkan4xenon-main \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-xenon --target SuperMarioAllStars --parallel 2
+
+      - name: Package XEX and checksums
+        working-directory: ${{ github.workspace }}/SMAS-Xbox-360
+        run: |
+          mkdir -p build-xenon/release
+          cp build-xenon/SuperMarioAllStars.xex build-xenon/release/SuperMarioAllStars_RU.xex
+          (cd build-xenon/release && sha256sum SuperMarioAllStars_RU.xex > SHA256SUMS.txt)
+          (cd build-xenon/release && zip -9 SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip SuperMarioAllStars_RU.xex SHA256SUMS.txt)
+
+      - name: Upload XEX build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarioAllStars-RU-Xbox360-RGH-JTAG
+          path: |
+            SMAS-Xbox-360/build-xenon/release/SuperMarioAllStars_RU.xex
+            SMAS-Xbox-360/build-xenon/release/SuperMarioAllStars_RU_Xbox360_RGH_JTAG.zip
+            SMAS-Xbox-360/build-xenon/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
