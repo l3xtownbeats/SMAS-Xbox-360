@@ -1197,10 +1197,13 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
   // missing Cyrillic letters from the bundled DejaVu Sans Bold face.
   const stbtt_fontinfo* fallbackInfo = nullptr;
   float fallbackScale = scale;
-  if (title && face(2).ok) {
-    fallbackInfo = &face(2).info;
-    fallbackScale = stbtt_ScaleForMappingEmToPixels(fallbackInfo,
-                                                      (float)std::max(1L, std::lround(px)));
+  if (title) {
+    Face& fallbackFace = face(2);  // Lazy-load the bundled DejaVu Sans Bold face.
+    if (fallbackFace.ok) {
+      fallbackInfo = &fallbackFace.info;
+      fallbackScale = stbtt_ScaleForMappingEmToPixels(
+          fallbackInfo, (float)std::max(1L, std::lround(px)));
+    }
   }
   int asc = 0, desc = 0, gap = 0;
   stbtt_GetFontVMetrics(info, &asc, &desc, &gap);
