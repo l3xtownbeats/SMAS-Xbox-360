@@ -1,0 +1,104 @@
+name: Build Super Mario All-Stars RU for Xbox 360
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ru-interface-localization
+    paths:
+      - "SuperMarioAllStars-main/src/app/menu.cpp"
+      - "SuperMarioAllStars-main/src/platform/xenon/video_xenon.cpp"
+      - "SuperMarioAllStars-main/xenon/CMakeLists.txt"
+      - ".github/workflows/xbox360-ru.yml"
+      - "README_RU_XBOX360.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-xbox360:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout localization branch
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev \
+            curl xz-utils patch python3 cmake ninja-build git zip
+
+      - name: Restore xsdk toolchain cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.xsdk-gcc
+            ~/.xsdk-gcc-work
+          key: xsdk-gcc-15.3-binutils-2.47-newlib-4.6-${{ runner.os }}-v1
+
+      - name: Fetch Xbox 360 build dependencies
+        run: |
+          git clone --depth 1 https://github.com/xenosworks/xsdk.git xsdk-main
+          git clone --depth 1 https://github.com/xenosworks/vulkan4xenon.git vulkan4xenon-main
+          git clone --depth 1 --branch xenon https://github.com/xenosworks/SDL-xenon.git SDL-xenon-xenon
+
+      - name: Build xsdk PowerPC toolchain
+        run: |
+          PREFIX="$HOME/xsdk-gcc" WORK="$HOME/xsdk-gcc-work" JOBS=2 \
+            bash xsdk-main/tools/toolchain/build.sh
+          "$HOME/xsdk-gcc/bin/powerpc-xsdk-elf-g++" --version
+
+      - name: Build xsdk runtime
+        run: |
+          cd xsdk-main
+          make -j2
+
+      - name: Build vulkan4xenon
+        run: |
+          cd vulkan4xenon-main
+          make -j2 XSDK=../xsdk-main
+
+      - name: Build SDL for Xbox 360
+        run: |
+          cmake -S SDL-xenon-xenon -B SDL-xenon-xenon/build-xsdk -GNinja \
+            -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" \
+            -DXSDK_TOOLCHAIN="$HOME/xsdk-gcc" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build SDL-xenon-xenon/build-xsdk --parallel 2
+
+      - name: Configure and compile Russian Xbox 360 title
+        run: |
+          cmake -S SuperMarioAllStars-main/xenon -B build-xenon -GNinja \
+            -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" \
+            -DXSDK_TOOLCHAIN="$HOME/xsdk-gcc" \
+            -DSDL3_DIR="$GITHUB_WORKSPACE/SDL-xenon-xenon/build-xsdk" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-xenon --target SuperMarioAllStars --parallel 2
+
+      - name: Package XEX and Russian installation guide
+        run: |
+          bash SuperMarioAllStars-main/xenon/release/make_release.sh 1.0-ru
+          RELEASE_DIR="build-xenon/release/SuperMarioAllStars-x360-1.0-ru"
+          cp README_RU_XBOX360.md "$RELEASE_DIR/README_RU.txt"
+          python3 - <<'PY'
+          import os, shutil
+          folder = "build-xenon/release/SuperMarioAllStars-x360-1.0-ru"
+          output = "build-xenon/release/SuperMarioAllStars_RU_Xbox360"
+          shutil.make_archive(output, "zip", root_dir=folder)
+          archive = output + ".zip"
+          with open(archive, "rb") as f:
+              sig = f.read(4)
+          assert sig == b"PK\\x03\\x04", "ZIP signature check failed"
+          print(f"PACKAGED: {archive} ({os.path.getsize(archive)} bytes)")
+          PY
+          sha256sum build-xenon/release/SuperMarioAllStars_RU_Xbox360.zip
+          sha1sum build-xenon/release/SuperMarioAllStars-x360-1.0-ru/SuperMarioAllStars.xex
+
+      - name: Upload Xbox 360 build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarioAllStars-RU-Xbox360
+          path: build-xenon/release/SuperMarioAllStars_RU_Xbox360.zip
+          if-no-files-found: error
+          retention-days: 30
