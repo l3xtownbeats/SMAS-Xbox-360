@@ -522,7 +522,7 @@ void Menu::drawBanner(int w, int h, float s) {
   const float kIn = 0.35f, kStay = 4.0f;
   float a = b.t < kIn ? b.t / kIn : b.t > kIn + kStay ? std::max(0.0f, 1.0f - (b.t - kIn - kStay) / 0.5f) : 1.0f;
   float slide = b.t < kIn ? 1.0f - (1.0f - a) * (1.0f - a) : 1.0f;
-  const std::wstring head = L"Achievement unlocked", name = widen(b.name), desc = widen(b.desc);
+  const std::wstring head = L"Достижение получено", name = widen(b.name), desc = widen(b.desc);
   float ss = 19 * s, sb = 26 * s;
   float ls = ss * kLine, lb = sb * kLine, pad = ls * 0.55f;
   float textH = ls + lb + (desc.empty() ? 0.0f : ls);
@@ -867,7 +867,7 @@ void Menu::draw(int w, int h, float anim) {
       }
       case MenuItem::Bind:
         if (capturing && sel) {
-          val = L"Press…";
+          val = L"Нажмите…";
           vcol = retro ? rgb(kRetroGold, a) : story ? rgb(0xC0281E, a) : withA(accent_, a);
         } else if (it.valueText) {
           val = widen(it.valueText());
