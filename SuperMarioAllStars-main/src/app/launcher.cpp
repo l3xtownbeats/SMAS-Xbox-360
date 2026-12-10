@@ -91,7 +91,7 @@ void Launcher::setDefaultCovers(const std::wstring& dir, const std::string& dirN
 // each picture it takes kept, and on its card at once.
 void Launcher::runCoverMaker() {
   if (!maker_) return;
-  const bool done = maker_->step(3000);
+  const bool done = maker_->step(1000);
   const unsigned fresh = maker_->takeNew();
   for (int i = 0; i <= kCards; i++) {
     if (!(fresh >> i & 1)) continue;
@@ -297,12 +297,18 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
   // a few milliseconds of it per refresh.
   using clock = std::chrono::steady_clock;
 #ifdef SMAS_XENON
-  runCoverMaker();
+  // Keep the selected preview's soundtrack clear of cover capture and hidden-console work.
+  const bool allowBackgroundWork = !sound;
+  if (allowBackgroundWork) runCoverMaker();
+#else
+  const bool allowBackgroundWork = true;
 #endif
   auto start = clock::now();
   const int N = (int)cards_.size();
+  const int bootChosen = N > 0 ? cards_[(sel_ < N ? sel_ : lastCard_) % N] : -1;
   for (int k = 0; k < N; k++) {
     int i = cards_[(lastCard_ + k) % N];
+    if (!allowBackgroundWork && i != bootChosen) continue;
     Preview& p = prev_[i];
     if (hasCover(i)) continue;  // (its cover instead)
     if (!p.snes && rom_) startPreview(i);
@@ -334,7 +340,7 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
   const int chosen = N > 0 ? cards_[(sel_ < N ? sel_ : lastCard_) % N] : -1;
   int others[kCards + 1], nOthers = 0;
   for (int i : cards_)
-    if (i != chosen && prev_[i].snes && prev_[i].ready) others[nOthers++] = i;
+    if (allowBackgroundWork && i != chosen && prev_[i].snes && prev_[i].ready) others[nOthers++] = i;
   const int turn = frames > 0 && nOthers > 0 ? others[drawTurn_ % nOthers] : -1;
   if (frames > 0) drawTurn_++;
   if (chosen >= 0 && prev_[chosen].snes && prev_[chosen].ready) {
