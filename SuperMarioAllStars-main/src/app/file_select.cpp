@@ -160,8 +160,8 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
   const float fSmall = std::round(base / 40), fBody = std::round(base / 28);
   // (the menus' faces: Retro's pixels, Storybook's heavier text)
   const auto text = [&](RectF r, const std::string& t, float size, bool bold, ColorF c, TextAlign al = kAlignLeading,
-                        ParaAlign pa = kParaCenter) { menu.text(Menu::widenUi(t), r, size, bold, alpha(c, a), al, pa); };
-  const auto measure = [&](const std::string& t, float size, bool bold) { return menu.measure(Menu::widenUi(t), size, bold); };
+                        ParaAlign pa = kParaCenter) { menu.text(Menu::widen(t), r, size, bold, alpha(c, a), al, pa); };
+  const auto measure = [&](const std::string& t, float size, bool bold) { return menu.measure(Menu::widen(t), size, bold); };
 
   // the panel in the menus' style, the game's name its title
   const float pw = std::min(W * 0.86f, H * 1.6f), ph = H * 0.84f;
