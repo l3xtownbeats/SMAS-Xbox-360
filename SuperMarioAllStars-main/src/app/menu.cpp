@@ -4,6 +4,10 @@
 #include <cstring>
 #include <unordered_map>
 
+#ifdef SMAS_LANGUAGE_RU
+namespace { std::string translateUiRu(const std::string& value); }
+#endif
+
 MenuItem MenuItem::action(std::string l, std::function<void()> f, std::string h) {
   MenuItem m;
   m.kind = Action;
@@ -78,7 +82,6 @@ std::wstring Menu::widen(const std::string& s) {
 namespace {
 
 #ifdef SMAS_LANGUAGE_RU
-namespace {
 std::string translateUiRu(const std::string& value) {
   static const std::unordered_map<std::string, std::string> kRu = {
     {"Options","Настройки"},{"Achievements","Достижения"},{"Music Player","Музыкальный плеер"},
@@ -202,7 +205,6 @@ std::string translateUiRu(const std::string& value) {
   }
   return out;
 }
-}  // namespace
 #endif
 
 // The palette (as in the Mickey & Donald Collection's menus).
@@ -343,7 +345,7 @@ void Menu::pixelText(const std::wstring& s, RectF r, float size, ColorF c, TextA
 void Menu::displayText(const std::wstring& s, RectF r, float size, ColorF fill, ColorF edge, float edgeW,
                        TextAlign align) {
   if (!cv_) return;
-  if (style == kRetro) {
+  if (style == kRetro && !hasCyrillic(s)) {
     pixelText(s, r, size, fill, align, kParaCenter);
     return;
   }
@@ -423,8 +425,9 @@ void Menu::text(const std::wstring& s, RectF r, float size, bool bold, ColorF c,
 void Menu::text(const std::wstring& s, RectF r, float size, int weight, ColorF c,
                 TextAlign align, ParaAlign palign) {
   if (!cv_) return;
-  if (style == kRetro && !hasCyrillic(s)) pixelText(s, r, size * 0.78f, c, align, palign);  // (pixels read larger: a little smaller)\n  else cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
-  else cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
+  if (style == kRetro && !hasCyrillic(s)) pixelText(s, r, size * 0.78f, c, align, palign);  // (pixels read larger: a little smaller)
+  else
+    cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
 }
 
 float Menu::measure(const std::wstring& s, float size, bool bold) {
