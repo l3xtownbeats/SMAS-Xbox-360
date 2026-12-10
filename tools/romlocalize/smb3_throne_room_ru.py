@@ -1,8 +1,8 @@
-"""Build a narrowly scoped SMB3 Russian throne-room text prototype.
+"""Build a narrowly scoped SMB3 Russian text prototype.
 
 Run with: python3 tools/romlocalize/smb3_throne_room_ru.py <base-rom>
-This is NOT the complete SMAS Russian translation. It patches one SMB3 message
-and adds 32 Cyrillic glyphs to 32 blank 2bpp tiles in the SMB3 Layer-3 font set.
+This is NOT the complete SMAS Russian translation. It patches two 16x8 SMB3
+message blocks and adds the 33 uppercase Cyrillic glyphs to blank 2bpp tiles.
 """
 
 from __future__ import annotations
@@ -17,20 +17,20 @@ BASE_SIZE = 0x200000
 BASE_SHA256 = "a9e3e57d591e995e8e0dd228b619b6aed42205eaf55316fa8ff33f236b3a32b3"
 
 # LoROM offsets verified against Maseya/SMAS-Disassembly:
-# $21:FAD9 -> 0x10FAD9 (128-byte message block)
-# $38:8000 -> 0x1C0000 (SMB3 Layer-3 letter graphics region)
-TEXT_OFFSET = 0x10FAD9
+# $21:F185 -> 0x10F185; $21:FAD9 -> 0x10FAD9 (128 bytes each)
+# $38:8000 -> 0x1C0000 (SMB3_GFX_Layer3_Letters, 0x1000 bytes)
+TEXT_OFFSETS = (0x10F185, 0x10FAD9)
 TEXT_SIZE = 128
 FONT_BANK_OFFSET = 0x1C0000
 FIRST_GLYPH_TILE = 0x14
-LAST_GLYPH_TILE = 0x33
+LAST_GLYPH_TILE = 0x34
 FONT_OFFSET = FONT_BANK_OFFSET + FIRST_GLYPH_TILE * 16
 
-ALPHABET = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+ALPHABET = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
 
-# 5x8 monochrome bitmap glyphs. One foreground bit is encoded as SNES 2bpp
-# palette index 3; zero is transparent. The alphabet omits Ё, leaving 32 unique
-# uppercase characters for 32 verified blank tile slots.
+# 5x8 bitmap glyphs matching the native Layer-3 2bpp convention:
+# plane 1 is all ones (background palette index 2); plane 0 draws palette index 3.
+# All 33 uppercase Russian letters fit in 33 verified blank slots.
 GLYPHS = {
     "А": ("01110","10001","10001","11111","10001","10001","10001","00000"),
     "Б": ("11111","10000","10000","11110","10001","10001","11110","00000"),
@@ -38,6 +38,7 @@ GLYPHS = {
     "Г": ("11111","10000","10000","10000","10000","10000","10000","00000"),
     "Д": ("00110","01010","01010","01010","01010","11111","10001","00000"),
     "Е": ("11111","10000","10000","11110","10000","10000","11111","00000"),
+    "Ё": ("01010","11111","10000","11110","10000","10000","11111","00000"),
     "Ж": ("10101","10101","01110","00100","01110","10101","10101","00000"),
     "З": ("11110","00001","00010","00110","00001","10001","11110","00000"),
     "И": ("10001","10011","10101","11001","10001","10001","10001","00000"),
@@ -66,23 +67,43 @@ GLYPHS = {
     "Я": ("01111","10001","10001","01111","00101","01001","10001","00000"),
 }
 
-TEXT_LINES = (
-    "О, УЖАС!",
-    "КОРОЛЬ  ",
-    "ПРЕВРАЩ ",
-    "ЕН!     ",
-    "НАЙДИ   ",
-    "ВОЛШЕБН ",
-    "УЮ      ",
-    "ПАЛОЧКУ,",
-    "ЧТОБЫ   ",
-    "ВЕРНУТЬ ",
-    "ЕГО     ",
-    "ОБРАТНО.",
-    "        ",
-    "        ",
-    "        ",
-    "        ",
+TEXT_BLOCKS = (
+    (
+        "О,      ",
+        "СПАСИБО!",
+        "Я СНОВА ",
+        "ВЕРНУЛСЯ",
+        "К       ",
+        "ПРЕЖНЕМУ",
+        "ОБЛИКУ. ",
+        "ОГРОМНОЕ",
+        "СПАСИБО!",
+        "ВОТ     ",
+        "ПИСЬМО  ",
+        "ОТ      ",
+        "ПРИНЦЕСС",
+        "Ы.      ",
+        "        ",
+        "        ",
+    ),
+    (
+        "ОЙ, ЭТО ",
+        "УЖАСНО! ",
+        "КОРОЛЬ  ",
+        "ПРЕВРАЩЕ",
+        "Н!      ",
+        "ПОЖАЛУЙС",
+        "ТА,     ",
+        "НАЙДИ   ",
+        "ВОЛШЕБНУ",
+        "Ю       ",
+        "ПАЛОЧКУ,",
+        "ЧТОБЫ   ",
+        "ВЕРНУТЬ ",
+        "ЕГО     ",
+        "ОБРАТНО.",
+        "        ",
+    ),
 )
 
 PUNCTUATION = {
@@ -94,14 +115,18 @@ PUNCTUATION = {
     ",": 0xD8,
 }
 
-ORIGINAL_TEXT_HEX = (
-    "fec8a7d8a8b3d6b2feb3a4b1b1a8a1aba4d4fefefefefecda7a4fec4a8ada6"
-    "fea7a0b2fea1a4a4adfefefefefeb3b1a0adb2a5aeb1aca4a3d4fefefefefe"
-    "fefefefefec9aba4a0b2a4fea5a8ada3feb3a7a4fefefefefefefec6a0a6a8"
-    "a2fed0a0ada3feb2aefeb6a4fea2a0adfefea2a7a0ada6a4fea7a8acfea1a0"
-    "a2aad7fe"
+ORIGINAL_THANKS_HEX = (
+    "fec8a7d8b3a7a0adaafea7a4a0b5a4adb2d4fefefefefec2d6acfea1a0a2aafe"
+    "b3aefeacb8feaeaba3fefefefeb2a4aba5fea0a6a0a8add7fefefefefefefefe"
+    "fefefecda7a0adaafeb8aeb4feb2aefeacb4a2a7d7fefefefec1a4b1a4fea8b2"
+    "fea0feaba4b3b3a4b1fefefefefefea5b1aeacfeb3a7a4fec9b1a8ada2a4b2b2"
 )
-
+ORIGINAL_KING_HEX = (
+    "fec8a7d8a8b3d6b2feb3a4b1b1a8a1aba4d4fefefefefecda7a4fec4a8ada6fe"
+    "a7a0b2fea1a4a4adfefefefefeb3b1a0adb2a5aeb1aca4a3d4fefefefefefefe"
+    "fefefec9aba4a0b2a4fea5a8ada3feb3a7a4fefefefefefefec6a0a6a8a2fed0"
+    "a0ada3feb2aefeb6a4fea2a0adfefea2a7a0ada6a4fea7a8acfea1a0a2aad7fe"
+)
 
 def encode_tile(rows: tuple[str, ...]) -> bytes:
     if len(rows) != 8 or any(len(row) != 5 for row in rows):
@@ -109,31 +134,30 @@ def encode_tile(rows: tuple[str, ...]) -> bytes:
     out = bytearray()
     for y, row in enumerate(rows):
         plane0 = 0
-        plane1 = 0
         for x, bit in enumerate(row):
             if bit == "1":
-                bit_mask = 1 << (7 - (x + 1))
+                bit_mask = 1 << (7 - (x + 1))  # one blank column at left
                 plane0 |= bit_mask
-                plane1 |= bit_mask  # SNES 2bpp palette index 3.
             elif bit != "0":
                 raise ValueError(f"Bad glyph pixel in row {y}: {bit!r}")
-        out.extend((plane0, plane1))
+        # In the native glyph atlas plane 1 is 0xFF on every row.
+        out.extend((plane0, 0xFF))
     return bytes(out)
 
 
 def make_font_data() -> bytes:
-    if set(ALPHABET) != set(GLYPHS) or len(ALPHABET) != 32:
+    if set(ALPHABET) != set(GLYPHS) or len(ALPHABET) != 33:
         raise ValueError("Cyrillic font table is incomplete or duplicated.")
     return b"".join(encode_tile(GLYPHS[ch]) for ch in ALPHABET)
 
 
-def make_text_data() -> bytes:
-    if len(TEXT_LINES) != 16 or any(len(line) != 8 for line in TEXT_LINES):
+def make_text_data(lines: tuple[str, ...]) -> bytes:
+    if len(lines) != 16 or any(len(line) != 8 for line in lines):
         raise ValueError("Text must remain exactly 16 rows by 8 columns.")
     char_to_code = {ch: FIRST_GLYPH_TILE + i for i, ch in enumerate(ALPHABET)}
     char_to_code.update(PUNCTUATION)
     try:
-        data = bytes(char_to_code[ch] for line in TEXT_LINES for ch in line)
+        data = bytes(char_to_code[ch] for line in lines for ch in line)
     except KeyError as exc:
         raise ValueError(f"Text contains an unmapped character: {exc.args[0]!r}") from exc
     if len(data) != TEXT_SIZE:
@@ -184,26 +208,28 @@ def build(base_path: Path, out_rom: Path, out_ips: Path) -> None:
             f"Expected SHA-256 {BASE_SHA256}; got {actual_sha}."
         )
 
-    if base[TEXT_OFFSET:TEXT_OFFSET + TEXT_SIZE].hex() != ORIGINAL_TEXT_HEX:
-        raise ValueError("The original SMB3 message does not match the expected bytes.")
-    blank_tiles = base[FONT_OFFSET:FONT_OFFSET + 32 * 16]
-    if blank_tiles != bytes(32 * 16):
+    expected_originals = (ORIGINAL_THANKS_HEX, ORIGINAL_KING_HEX)
+    for offset, expected in zip(TEXT_OFFSETS, expected_originals):
+        if base[offset:offset + TEXT_SIZE].hex() != expected:
+            raise ValueError(f"The original SMB3 message at 0x{offset:06X} does not match.")
+    blank_tiles = base[FONT_OFFSET:FONT_OFFSET + len(ALPHABET) * 16]
+    if blank_tiles != bytes(len(ALPHABET) * 16):
         raise ValueError("Candidate Cyrillic tile slots are not blank in this ROM.")
 
     font_data = make_font_data()
-    text_data = make_text_data()
-    if len(font_data) != 512:
-        raise ValueError("Unexpected font payload length.")
+    text_data = [make_text_data(lines) for lines in TEXT_BLOCKS]
+    if len(font_data) != len(ALPHABET) * 16 or len(text_data) != len(TEXT_OFFSETS):
+        raise ValueError("Unexpected font or text payload length.")
 
-    patch = (
-        b"PATCH"
-        + ips_record(FONT_OFFSET, font_data)
-        + ips_record(TEXT_OFFSET, text_data)
-        + b"EOF"
-    )
+    patch = b"PATCH" + ips_record(FONT_OFFSET, font_data)
+    for offset, payload in zip(TEXT_OFFSETS, text_data):
+        patch += ips_record(offset, payload)
+    patch += b"EOF"
+
     patched = bytearray(base)
     patched[FONT_OFFSET:FONT_OFFSET + len(font_data)] = font_data
-    patched[TEXT_OFFSET:TEXT_OFFSET + len(text_data)] = text_data
+    for offset, payload in zip(TEXT_OFFSETS, text_data):
+        patched[offset:offset + len(payload)] = payload
     if apply_ips(base, patch) != bytes(patched):
         raise ValueError("IPS read-back validation failed.")
 
@@ -219,17 +245,18 @@ def build(base_path: Path, out_rom: Path, out_ips: Path) -> None:
     print(f"IPS SHA-256: {sha256(patch)}")
     print(f"Changed bytes: {changed}")
     print(f"Font data: 0x{FONT_OFFSET:06X} (+0x{len(font_data):X})")
-    print(f"Text data: 0x{TEXT_OFFSET:06X} (+0x{len(text_data):X})")
+    for offset, payload in zip(TEXT_OFFSETS, text_data):
+        print(f"Text data: 0x{offset:06X} (+0x{len(payload):X})")
     print(f"Output ROM: {out_rom}")
     print(f"Output IPS: {out_ips}")
-    print("NOTICE: one SMB3 message only; this is not a complete localization.")
+    print("NOTICE: two SMB3 messages only; this is not a complete localization.")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base_rom", type=Path, help="Verified Super Mario All-Stars (USA).sfc")
-    parser.add_argument("--out-rom", type=Path, default=Path("SMAS_SMB3_ThroneRoom_RU_test.sfc"))
-    parser.add_argument("--out-ips", type=Path, default=Path("SMAS_SMB3_ThroneRoom_RU_test.ips"))
+    parser.add_argument("--out-rom", type=Path, default=Path("SMAS_SMB3_RU_text_test.sfc"))
+    parser.add_argument("--out-ips", type=Path, default=Path("SMAS_SMB3_RU_text_test.ips"))
     args = parser.parse_args()
     try:
         build(args.base_rom, args.out_rom, args.out_ips)
