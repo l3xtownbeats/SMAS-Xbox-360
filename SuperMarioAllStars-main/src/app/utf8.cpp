@@ -533,7 +533,7 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Save States","Быстрые сохранения"},
     {"2 Players","2 игрока"},
     {"Saved progress","Прогресс сохранён"},
-    {"Second Quest","Второй квест"}
+    {"Second Quest","Второй квест"},
     {"Mouser","Маузер"},
     {"Save a snapshot of the game to the selected slot.","Сохранить снимок игры в выбранный слот."},
     {"Restore the snapshot in the selected slot.","Загрузить снимок игры из выбранного слота."},
@@ -618,7 +618,43 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Press Enter / A to change.","Нажмите Enter / A, чтобы изменить назначение."},
     {"Which game's levels are listed.","Выберите, уровни какой игры отображать."},
     {"Who plays the level (chosen for you on the character select).","Кто проходит уровень (персонаж выбирается на экране выбора героя)."},
-    {"One player, or Mario and Luigi at once (Luigi on controller 2), as the title screen's CO-OP GAME.","Один игрок или Марио и Луиджи одновременно (Луиджи на геймпаде 2), как в режиме CO-OP GAME на заставке."}
+    {"One player, or Mario and Luigi at once (Luigi on controller 2), as the title screen's CO-OP GAME.","Один игрок или Марио и Луиджи одновременно (Луиджи на геймпаде 2), как в режиме CO-OP GAME на заставке."},
+    {"The music pack's songs (chosen in Options > Audio), or the originals. Songs the pack doesn't have play the original.","Музыка из выбранного набора (Настройки > Звук) или оригинальные композиции. Если нужного трека нет в наборе, воспроизводится оригинал."},
+    {"Classic sound test","Классический тест звука"},
+    {"This state was saved while achievements weren't counting: they count again after Reset Game","Это состояние сохранено при отключённых достижениях. Их подсчёт возобновится после перезапуска игры."},
+    {"Progress is kept only if the game saved it.","Прогресс сохранится, только если игра успела его записать."},
+    {"Opens Menu: Select brings up this menu; the game's own Select is on the left stick button or Menu > Press Select In Game.","Нажатие Select открывает это меню; функция Select самой игры назначена на нажатие левого стика или через Menu > «Нажатие Select в игре»."},
+    {"While Touching: shown once you touch the screen, hidden when a controller or keyboard is used.","При касании: элементы отображаются после касания экрана и скрываются при использовании геймпада или клавиатуры."},
+    {"Left Shift","Левый Shift"},
+    {"Right Shift","Правый Shift"},
+    {"Left Ctrl","Левый Ctrl"},
+    {"Right Ctrl","Правый Ctrl"},
+    {"Left Alt","Левый Alt"},
+    {"Right Alt","Правый Alt"},
+    {"Page Up","Страница вверх"},
+    {"Page Down","Страница вниз"},
+    {"L-Stick X","Левый стик X"},
+    {"L-Stick Y","Левый стик Y"},
+    {"R-Stick X","Правый стик X"},
+    {"R-Stick Y","Правый стик Y"},
+    {"Axis 5","Ось 5"},
+    {"Axis 6","Ось 6"},
+    {"Hat Up","Крестовина вверх"},
+    {"Hat Down","Крестовина вниз"},
+    {"Hat Left","Крестовина влево"},
+    {"Hat Right","Крестовина вправо"},
+    {"L-Stick Down","Левый стик вниз"},
+    {"L-Stick Up","Левый стик вверх"},
+    {"L-Stick Right","Левый стик вправо"},
+    {"L-Stick Left","Левый стик влево"},
+    {"R-Stick Down","Правый стик вниз"},
+    {"R-Stick Up","Правый стик вверх"},
+    {"R-Stick Right","Правый стик вправо"},
+    {"R-Stick Left","Правый стик влево"},
+    {"Axis 5 Right","Ось 5 вправо"},
+    {"Axis 5 Left","Ось 5 влево"},
+    {"Axis 6 Right","Ось 6 вправо"},
+    {"Axis 6 Left","Ось 6 влево"}
 };
   return table;
 }
@@ -693,23 +729,27 @@ std::string translateUi(const std::string& source) {
   replaceAll(" left for the All-Stars menu: back to the launcher", " — назад в меню All-Stars: возврат в главное меню");
   replaceAll(" to earn across ", " для получения в ");
   replaceAll(" unlocked", " разблокировано");
+  replaceAll(" Joypad", " — геймпад");
+  replaceAll(" Keyboard", " — клавиатура");
 
   replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
   replaceAll(" Hz, ", " Гц, ");
   replaceAll(" in-between", " промежуточных кадров");
   if (adjusted.size() > 3 && adjusted.compare(adjusted.size() - 3, 3, " Hz") == 0)
     adjusted.replace(adjusted.size() - 3, 3, " Гц");
-  if (adjusted != source) return adjusted;
+  const std::string& value = adjusted;
   const std::string availableSuffix = " available";
-  if (source.size() > availableSuffix.size() && source[0] == 'v' &&
-      source.compare(source.size() - availableSuffix.size(), availableSuffix.size(), availableSuffix) == 0)
-    return "Доступна версия " + source.substr(1, source.size() - 1 - availableSuffix.size());
+  if (value.size() > availableSuffix.size() && value[0] == 'v' &&
+      value.compare(value.size() - availableSuffix.size(), availableSuffix.size(), availableSuffix) == 0)
+    return "Доступна версия " + value.substr(1, value.size() - 1 - availableSuffix.size());
   static const std::pair<const char*, const char*> prefixes[] = {
     {"Choose Cover: ", "Выбрать обложку: "}, {"Get Version ", "Загрузить версию "},
     {"Version ", "Версия "}, {"Update available: v", "Доступно обновление: v"},
     {"Slot ", "Слот "}, {"State ", "Слот "}, {"File ", "Файл "}, {"Track ", "Трек "},
     {"Player ", "Игрок "}, {"World ", "Мир "}, {"Pad ", "Геймпад "},
-    {"Progress ", "Прогресс "}, {"Exported to ", "Экспортировано в "}, {"Secret: ", "Секрет: "},
+    {"Progress ", "Прогресс "}, {"Exported to ", "Экспортировано в "},
+    {"Achievements exported to ", "Достижения экспортированы в "}, {"Secret: ", "Секрет: "},
+    {"Button ", "Кнопка "}, {"Key ", "Клавиша "}, {"Axis ", "Ось "}, {"Hat ", "Крестовина "},
     {"Menu button", "Кнопка Menu"}, {"Joypad", "Геймпад"}, {"Keyboard", "Клавиатура"},
     {"Saves the game picture (without the menu) to the screenshots folder (", "Сохраняет снимок игры (без меню) в папку скриншотов ("},
     {"Press a button for ", "Нажмите кнопку для "},
@@ -719,10 +759,10 @@ std::string translateUi(const std::string& source) {
   };
   for (const auto& p : prefixes) {
     const std::string prefix(p.first);
-    if (source.compare(0, prefix.size(), prefix) == 0)
-      return std::string(p.second) + source.substr(prefix.size());
+    if (value.compare(0, prefix.size(), prefix) == 0)
+      return std::string(p.second) + value.substr(prefix.size());
   }
-  return source;
+  return value;
 }
 }  // namespace
 

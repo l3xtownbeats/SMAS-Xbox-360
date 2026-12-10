@@ -1978,9 +1978,9 @@ std::shared_ptr<MenuPage> App::pageControls() {
     std::vector<std::string> pads;
     for (int i = 0; i < 8; i++) {
       const PadState* ps = input.pad(i);
-      std::string n = "Pad " + std::to_string(i + 1);
-      if (!ps) n += " (not connected)";
-      else n += ": " + narrow(ps->name) + (ps->connected ? "" : " (unplugged)");
+      std::string n = "Геймпад " + std::to_string(i + 1);
+      if (!ps) n += " (не подключён)";
+      else n += ": " + narrow(ps->name) + (ps->connected ? "" : " (отсоединён)");
       pads.push_back(n);
     }
     pg.items.push_back(MenuItem::choice("Player 1 Uses", pads, [this]() { return cfg.padIndex[0]; },

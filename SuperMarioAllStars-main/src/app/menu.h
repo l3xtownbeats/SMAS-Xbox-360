@@ -34,6 +34,7 @@ struct MenuItem {
   int minV = 0, maxV = 100, step = 1;
   std::string suffix;
   bool wrap = true;
+  bool translateLabel = true;  // false for literal soundtrack titles
 
   static MenuItem action(std::string l, std::function<void()> f, std::string h = "");
   static MenuItem submenu(std::string l, std::function<void()> f, std::string h = "");

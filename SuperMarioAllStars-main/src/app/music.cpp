@@ -446,7 +446,7 @@ std::shared_ptr<MenuPage> MusicPlayer::playerPage(Menu& menu) {
     pg.items.push_back(MenuItem::action("Stop", [this]() { stop(); }));
     if (msu_) {
       pg.items.push_back(MenuItem::choice(
-          "Music", {"Original", msuName_}, [this]() { return usePack_ ? 1 : 0; },
+          "Music", {"Оригинал", msuName_}, [this]() { return usePack_ ? 1 : 0; },
           [this](int v) {
             usePack_ = v != 0;
             if (playing_ && curId_) playId(curBank_, curId_, curTrack_);  // (the same song, the other way)
@@ -460,7 +460,8 @@ std::shared_ptr<MenuPage> MusicPlayer::playerPage(Menu& menu) {
       int bank = curBank_;
       uint8_t id = list[i].id;
       MenuItem it = MenuItem::action(list[i].name, [this, bank, id, i]() { playId(bank, id, i); },
-                                     list[i].loops ? "Loops" : "Plays once");
+                                     list[i].loops ? "Зациклено" : "Воспроизводится один раз");
+      it.translateLabel = false;  // soundtrack track titles stay in their original wording
       it.valueText = [this, bank, i]() {
         return (playing_ && curBank_ == bank && curTrack_ == i) ? std::string("♫ Воспроизводится") : std::string();
       };
@@ -543,7 +544,7 @@ std::shared_ptr<MenuPage> MusicPlayer::soundSelectPage(Menu& menu) {
     MenuItem jump;
     jump.kind = MenuItem::Choice;
     jump.label = "Sound Effect B";
-    auto jopts = std::make_shared<std::vector<std::string>>(std::vector<std::string>{"Jump", "Skid"});
+    auto jopts = std::make_shared<std::vector<std::string>>(std::vector<std::string>{"Прыжок", "Скольжение"});
     jump.options = [jopts]() { return *jopts; };
     jump.get = [this]() { return ssSfxB_; };
     jump.set = [this](int v) { ssSfxB_ = v; };

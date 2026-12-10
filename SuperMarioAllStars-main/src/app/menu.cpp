@@ -745,9 +745,9 @@ void Menu::draw(int w, int h, float anim) {
     if (it.kind == MenuItem::Separator) {
       if (!it.label.empty()) {
         const RectF hr = rectF(tx, ry + row - lhSmall * 1.25f, vx, ry + row - lhSmall * 0.05f);
-        if (story) displayText(widenUi(it.label), hr, sizeSmall * 1.25f, withA(accent_, a), rgb(0, 0), 0.0f);
-        else if (retro) text(widenUi(it.label), hr, sizeSmall, true, rgb(kRetroGold, a));
-        else text(widenUi(it.label), hr, sizeSmall, true, withA(accent_, 0.9f * a));
+        if (story) displayText(it.translateLabel ? widenUi(it.label) : widen(it.label), hr, sizeSmall * 1.25f, withA(accent_, a), rgb(0, 0), 0.0f);
+        else if (retro) text(it.translateLabel ? widenUi(it.label) : widen(it.label), hr, sizeSmall, true, rgb(kRetroGold, a));
+        else text(it.translateLabel ? widenUi(it.label) : widen(it.label), hr, sizeSmall, true, withA(accent_, 0.9f * a));
       }
       continue;
     }
@@ -786,7 +786,7 @@ void Menu::draw(int w, int h, float anim) {
     ColorF vcol = rgb(!en ? L.dim : sel ? L.rowSel : L.value, a);
     const float lx = tx + (sel ? std::max(cursor, story || retro || themed ? 0.0f : pad * 0.35f) : retro ? sizeBody * 0.81f : 0);
     const RectF rr = rectF(lx, ry, vx, ry + row);
-    std::wstring label = widenUi(it.label);
+    std::wstring label = it.translateLabel ? widenUi(it.label) : widen(it.label);
     // the value on the right, and what the label may use
     std::wstring val;
     float valRoom = 0;  // space the value's control takes
@@ -875,7 +875,8 @@ void Menu::draw(int w, int h, float anim) {
           val = L"Нажмите…";
           vcol = retro ? rgb(kRetroGold, a) : story ? rgb(0xC0281E, a) : withA(accent_, a);
         } else if (it.valueText) {
-          val = widen(it.valueText());
+          // Binding names are UI labels; translate their wording without changing assignments.
+          val = widenUi(it.valueText());
         }
         break;
       default:

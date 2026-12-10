@@ -2,7 +2,7 @@ name: Xbox 360 RU build
 
 concurrency:
   group: xbox360-ru-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 on:
   push:
