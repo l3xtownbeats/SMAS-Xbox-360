@@ -531,7 +531,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
   const auto lh = [](float size, float scale = 1.0f) { return size * scale * kLine; };
   // (the canvas's own text: the menus' style is for the menus and the buttons below)
   const auto measure = [&](const std::string& t, float size, bool bold) {
-    return t.empty() ? 0.0f : cv->measure(Menu::widen(t), size, bold ? kWeightBold : kWeightNormal);
+    return t.empty() ? 0.0f : cv->measure(Menu::widenUi(t), size, bold ? kWeightBold : kWeightNormal);
   };
   // text from its top edge: left, centred on x, or right
   // (over the player's own background picture, text gets a dark outline: it reads over anything)
@@ -543,7 +543,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
                     : align == 1 ? rectF(x - 10000, y, x + 10000, y + l)
                                  : rectF(x - 20000, y, x, y + l);
     if (customBg) {
-      const std::wstring ws = Menu::widen(t);
+      const std::wstring ws = Menu::widenUi(t);
       const float o = std::max(1.0f, sz * 0.07f);
       const TextAlign al = align == 0 ? kAlignLeading : align == 1 ? kAlignCenter : kAlignTrailing;
       for (int k = 0; k < 8; k++) {
@@ -556,7 +556,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
       if (c.r < 0.75f && std::fabs(c.r - c.b) < 0.2f && std::fabs(c.g - c.b) < 0.2f)
         c = colorF(c.r + (1 - c.r) * 0.55f, c.g + (1 - c.g) * 0.55f, c.b + (1 - c.b) * 0.55f, c.a);
     }
-    cv->text(Menu::widen(t), r, sz, bold ? kWeightBold : kWeightNormal, c,
+    cv->text(Menu::widenUi(t), r, sz, bold ? kWeightBold : kWeightNormal, c,
              align == 0   ? kAlignLeading
              : align == 1 ? kAlignCenter
                           : kAlignTrailing,
@@ -661,7 +661,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
     menu.outlineRound(r, bh * 0.5f, std::max(2.0f, H / 360.0f), argb(0xFF3A1D0E));
     menu.star(r.left + bh * 0.55f, (r.top + r.bottom) * 0.5f, bh * 0.28f, argb(0xFFFFFFFF), argb(0xFF3A1D0E),
               std::max(1.0f, H / 700.0f));
-    cv->text(Menu::widen(t), rectF(r.left + bh * 1.0f, r.top, r.right - bh * 0.5f, r.bottom), fs, kWeightBold,
+    cv->text(Menu::widenUi(t), rectF(r.left + bh * 1.0f, r.top, r.right - bh * 0.5f, r.bottom), fs, kWeightBold,
              argb(0xFF3A1D0E), kAlignCenter, kParaCenter);
     updateHit_ = r;
   }
@@ -822,7 +822,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
   const float bh = lh(fBody) * 1.6f;
   const auto labelSize = [&](float scale) { return (display ? fBody * 1.12f : retro ? fBody * 0.8f : fBody) * scale; };
   const auto labelW = [&](const char* t, float scale) {
-    const std::wstring w = Menu::widen(t);
+    const std::wstring w = Menu::widenUi(t);
     return display || retro ? menu.displayMeasure(w, labelSize(scale)) : measure(t, fBody * scale, false);
   };
   float bws[kButtons], total = 0;
@@ -843,7 +843,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
     br.bottom = br.top + bh * bs;
     buttonHits_[i] = br;
     const float bhh = br.bottom - br.top, cy = (br.top + br.bottom) * 0.5f;
-    const std::wstring name = Menu::widen(kButtonNames[i]);
+    const std::wstring name = Menu::widenUi(kButtonNames[i]);
     // (the label's box: past the star or arrow when chosen)
     RectF lr = br;
     if (story) {
@@ -886,7 +886,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
                            : confirmRight_ ? "\xE2\x86\x90\xE2\x86\x92 Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit"
                                            : "\xE2\x86\x90\xE2\x86\x92 Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit";
   if (retro)
-    menu.text(Menu::widen(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall, false,
+    menu.text(Menu::widenUi(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall, false,
               argb(0xFFBCBCBC), kAlignCenter, kParaNear);
   else
     text(W * 0.5f, H - lh(fSmall) * 1.6f, keys, fSmall, story, argb(0xFFA3B0CC), 1);
