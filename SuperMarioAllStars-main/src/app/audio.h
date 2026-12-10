@@ -1,7 +1,9 @@
 // XAudio2 output with resampling (32040 Hz -> device rate) and dynamic rate
 // control to keep latency stable while video drives the frame pacing.
 #pragma once
-#ifndef _WIN32
+#if defined(SMAS_XENON)
+#include "platform/xenon/audio_sdl3.h"
+#elif !defined(_WIN32)
 #include "platform/android/audio_sdl.h"
 #else
 #include <cstdint>
