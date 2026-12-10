@@ -206,21 +206,23 @@ void Menu::displayText(const std::wstring& s, RectF r, float size, ColorF fill, 
     pixelText(s, r, size, fill, align, kParaCenter);
     return;
   }
+  const float drawSize = style == kRetro ? size * 0.78f : size;
   if (edgeW > 0) {  // (an outline: the text drawn around it first)
     for (int k = 0; k < 8; k++) {
       const float ang = k * 3.14159265f / 4;
       cv_->titleText(s, rectF(r.left + std::cos(ang) * edgeW, r.top + std::sin(ang) * edgeW,
                               r.right + std::cos(ang) * edgeW, r.bottom + std::sin(ang) * edgeW),
-                     size, edge, align);
+                     drawSize, edge, align);
     }
-    cv_->titleText(s, rectF(r.left, r.top + edgeW * 1.4f, r.right, r.bottom + edgeW * 1.4f), size, edge, align);
+    cv_->titleText(s, rectF(r.left, r.top + edgeW * 1.4f, r.right, r.bottom + edgeW * 1.4f), drawSize, edge, align);
   }
-  cv_->titleText(s, r, size, fill, align);
+  cv_->titleText(s, r, drawSize, fill, align);
 }
 
 float Menu::displayMeasure(const std::wstring& s, float size) {
   if (!cv_ || s.empty()) return 0.0f;
-  return style == kRetro && !hasCyrillic(s) ? pixelMeasure(s, size) : cv_->measureTitle(s, size);
+  return style == kRetro && !hasCyrillic(s) ? pixelMeasure(s, size)
+       : cv_->measureTitle(s, style == kRetro ? size * 0.78f : size);
 }
 
 void Menu::drawBricks(RectF r, ColorF brick, ColorF mortar, float bh, float a) {
@@ -285,7 +287,8 @@ void Menu::text(const std::wstring& s, RectF r, float size, int weight, ColorF c
   if (style == kRetro && !hasCyrillic(s))
     pixelText(s, r, size * 0.78f, c, align, palign);
   else
-    cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
+    cv_->text(s, r, style == kRetro ? size * 0.78f : size,
+              style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
 }
 
 float Menu::measure(const std::wstring& s, float size, bool bold) {
@@ -295,7 +298,8 @@ float Menu::measure(const std::wstring& s, float size, bool bold) {
 float Menu::measure(const std::wstring& s, float size, int weight) {
   if (!cv_ || s.empty()) return 0.0f;
   if (style == kRetro && !hasCyrillic(s)) return pixelMeasure(s, size * 0.78f);
-  return cv_->measure(s, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight);
+  return cv_->measure(s, style == kRetro ? size * 0.78f : size,
+                      style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight);
 }
 
 void Menu::fillRound(RectF r, float radius, ColorF c) { roundRect(r, radius, c); }
