@@ -1,0 +1,65 @@
+name: Build Super Mario All-Stars RU (Xbox 360)
+
+on:
+  push:
+    branches: [ru-interface-cyrillic]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-xex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout port source
+        uses: actions/checkout@v4
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev curl xz-utils patch python3 cmake ninja-build git
+
+      - name: Fetch Xbox 360 SDK dependencies
+        run: |
+          git clone --depth 1 https://github.com/xenosworks/xsdk.git xsdk-main
+          git clone --depth 1 https://github.com/xenosworks/vulkan4xenon.git vulkan4xenon-main
+          git clone --depth 1 --branch xenon https://github.com/xenosworks/SDL-xenon.git SDL-xenon-xenon
+
+      - name: Build patched PowerPC Xbox 360 toolchain
+        run: |
+          cd xsdk-main
+          PREFIX="$GITHUB_WORKSPACE/xsdk-gcc" WORK="$GITHUB_WORKSPACE/xsdk-gcc-work" JOBS="$(nproc)" tools/toolchain/build.sh
+
+      - name: Build xsdk runtime and shader compiler
+        run: |
+          make -C xsdk-main -j"$(nproc)" TOOLCHAIN="$GITHUB_WORKSPACE/xsdk-gcc/bin/powerpc-xsdk-elf-" build/libxsdk.a build/host/libxsc.so
+
+      - name: Build vulkan4xenon
+        run: |
+          make -C vulkan4xenon-main -j"$(nproc)" XSDK=../xsdk-main TOOLCHAIN="$GITHUB_WORKSPACE/xsdk-gcc/bin/powerpc-xsdk-elf-" build/libvulkan4xenon.a
+
+      - name: Build SDL-xenon
+        run: |
+          cmake -S SDL-xenon-xenon -B SDL-xenon-xenon/build-xsdk -GNinja -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" -DXSDK_TOOLCHAIN="$GITHUB_WORKSPACE/xsdk-gcc" -DCMAKE_BUILD_TYPE=Release
+          cmake --build SDL-xenon-xenon/build-xsdk --parallel
+
+      - name: Configure and compile Russian Xbox 360 XEX
+        run: |
+          cmake -S SuperMarioAllStars-main/xenon -B build-xenon -GNinja -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" -DXSDK_TOOLCHAIN="$GITHUB_WORKSPACE/xsdk-gcc" -DV4X_DIR="$GITHUB_WORKSPACE/vulkan4xenon-main" -DSDL3_DIR="$GITHUB_WORKSPACE/SDL-xenon-xenon/build-xsdk" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-xenon --target SuperMarioAllStars --parallel
+
+      - name: Package release
+        run: bash SuperMarioAllStars-main/xenon/release/make_release.sh RU-1.0
+
+      - name: Upload XEX and release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarioAllStars-RU-Xbox360-RGH
+          path: |
+            build-xenon/SuperMarioAllStars.xex
+            build-xenon/release/SuperMarioAllStars-x360-RU-1.0.zip
+            build-xenon/release/SuperMarioAllStars-x360-RU-1.0/SHA1SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
