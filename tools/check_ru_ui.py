@@ -54,6 +54,17 @@ if len(keys) != len(set(keys)):
     fail("duplicate source strings in the Russian translation table")
 if any(not target for source, target in pairs):
     fail("empty Russian translation")
+
+# The C++ initializer list must be syntactically complete (except its final optional comma).
+table_start = utf8.index("static const std::unordered_map")
+table_end = utf8.index("\n  };", table_start)
+table_lines = [
+    line.strip() for line in utf8[table_start:table_end].splitlines()
+    if line.strip().startswith('{"')
+]
+if not table_lines or any(not line.endswith(",") for line in table_lines[:-1]):
+    fail("missing comma between Russian translation table entries")
+
 translated = set(keys)
 
 achievement_rows = re.findall(

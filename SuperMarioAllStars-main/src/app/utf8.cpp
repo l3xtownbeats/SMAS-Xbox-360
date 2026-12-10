@@ -533,7 +533,7 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Save States","Быстрые сохранения"},
     {"2 Players","2 игрока"},
     {"Saved progress","Прогресс сохранён"},
-    {"Second Quest","Второй квест"}
+    {"Second Quest","Второй квест"},
     {"Mouser","Маузер"},
     {"Save a snapshot of the game to the selected slot.","Сохранить снимок игры в выбранный слот."},
     {"Restore the snapshot in the selected slot.","Загрузить снимок игры из выбранного слота."},
