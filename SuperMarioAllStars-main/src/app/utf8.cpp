@@ -17,6 +17,7 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"For Super Players","Для настоящих мастеров"},
     {"Four Super Mario classics on one cartridge","Четыре классические игры Super Mario на одном картридже"},
     {"ROM not found","ROM не найден"},
+    {"Preview paused","Предпросмотр приостановлен"},
     {"ROM not found - see the game cards","ROM не найден — см. карточки игр"},
     {"Super Mario All-Stars ROM found","Найден ROM Super Mario All-Stars"},
     {"New Game","Новая игра"},
