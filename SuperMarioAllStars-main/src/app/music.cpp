@@ -460,7 +460,7 @@ std::shared_ptr<MenuPage> MusicPlayer::playerPage(Menu& menu) {
       MenuItem it = MenuItem::action(list[i].name, [this, bank, id, i]() { playId(bank, id, i); },
                                      list[i].loops ? "Loops" : "Plays once");
       it.valueText = [this, bank, i]() {
-        return (playing_ && curBank_ == bank && curTrack_ == i) ? std::string("♫ Playing") : std::string();
+        return (playing_ && curBank_ == bank && curTrack_ == i) ? std::string("♫ Воспроизводится") : std::string();
       };
       pg.items.push_back(it);
     }
