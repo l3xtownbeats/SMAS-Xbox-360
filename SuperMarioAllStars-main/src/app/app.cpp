@@ -2119,16 +2119,21 @@ std::shared_ptr<MenuPage> App::pageLevelSelect() {
     *selGame = std::clamp(*selGame, 0, (int)defs.size() - 1);
     const LevelSelectDef& d = defs[*selGame];
     pg.subtitle = SmasGame::gameName(d.game);
-    pg.items.push_back(MenuItem::choice("Game", games, [selGame]() { return *selGame; },
+    MenuItem gameChoice = MenuItem::choice("Game", games, [selGame]() { return *selGame; },
                                         [this, selGame](int v) {
                                           *selGame = v;
                                           menu.refresh();
                                         },
-                                        "Which game's levels are listed."));
-    if (d.game == GameId::SMB2)
-      pg.items.push_back(MenuItem::choice("Character", {kChars[0], kChars[1], kChars[2], kChars[3]},
-                                          [selChar]() { return *selChar; }, [selChar](int v) { *selChar = v; },
-                                          "Who plays the level (chosen for you on the character select)."));
+                                        "Which game's levels are listed.");
+    gameChoice.translateOptions = false;  // preserve original game titles
+    pg.items.push_back(gameChoice);
+    if (d.game == GameId::SMB2) {
+      MenuItem character = MenuItem::choice("Character", {kChars[0], kChars[1], kChars[2], kChars[3]},
+                                            [selChar]() { return *selChar; }, [selChar](int v) { *selChar = v; },
+                                            "Who plays the level (chosen for you on the character select).");
+      character.translateOptions = false;  // character names are original game names
+      pg.items.push_back(character);
+    }
     const bool coopGame = d.game == GameId::SMB1 || d.game == GameId::SMBLL || d.game == GameId::SMB3;
     if (coopGame)
       pg.items.push_back(MenuItem::choice("Players", {"1 Player", "Co-op"}, [selCoop]() { return *selCoop; },
