@@ -509,6 +509,16 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Fryguy","Фрайгай"},
     {"1 Player","1 игрок"},
     {"1-2 Players","1–2 игрока"},
+    {"Starting…","Запуск…"},
+    {"Click here to choose your ROM, or put","Выберите здесь ROM или поместите файл"},
+    {"Super Mario All-Stars (USA).sfc in a","Super Mario All-Stars (USA).sfc в папку"},
+    {"\"roms\" folder beside the game.","папку «roms» рядом с игрой."},
+    {"Place Super Mario All-Stars (USA).sfc","Поместите ROM Super Mario All-Stars (USA).sfc"},
+    {"in the game folder or a \"roms\" folder","в папку игры или в папку «roms»"},
+    {"(CRC32 925637C7, 2048 KB; zipped is fine).","(CRC32 925637C7, 2048 КБ; архив ZIP подходит)."},
+    {"Tap here to choose your","Выберите здесь"},
+    {"Super Mario All-Stars (USA) ROM","ROM Super Mario All-Stars (USA)"},
+    {"(.sfc or .smc, 2048 KB).","(.sfc или .smc, 2048 КБ)."},
     {"its patch can't be read","не удалось прочитать патч"},
     {"needs VSync","требуется вертикальная синхронизация"},
     {"off with Black Frame Insertion","выключено при вставке чёрного кадра"},
@@ -518,8 +528,98 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Xbox 360 Edition","Версия для Xbox 360"},
     {"←→ Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (B) Играть    F11 Полный экран    Esc Выход"},
     {"←→ Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit","←→ Выбрать    Enter / (A) Играть    F11 Полный экран    Esc Выход"},
-    {"Mouser","Маузер"}
-  };
+    {"Starting","Запуск..."},
+    {"Files","Файлы"},
+    {"Save States","Быстрые сохранения"},
+    {"2 Players","2 игрока"},
+    {"Saved progress","Прогресс сохранён"},
+    {"Second Quest","Второй квест"}
+    {"Mouser","Маузер"},
+    {"Save a snapshot of the game to the selected slot.","Сохранить снимок игры в выбранный слот."},
+    {"Restore the snapshot in the selected slot.","Загрузить снимок игры из выбранного слота."},
+    {"Jump straight to any world and level of the four games.","Переход к любому миру и уровню каждой из четырёх игр."},
+    {"Toggle cheats for each game. They apply immediately.","Включение и отключение читов для каждой игры. Изменения вступают в силу сразу."},
+    {"Every game's achievements, and what you have earned.","Достижения каждой игры и уже полученные награды."},
+    {"Browse and listen to the soundtrack of all four games.","Просмотр и прослушивание музыки всех четырёх игр."},
+    {"Display, graphics, colour, audio, controls, speed and achievements.","Экран, графика, цвет, звук, управление, скорость и достижения."},
+    {"Who made this port, and where to find them.","Авторы порта и информация о проекте."},
+    {"Fullscreen, monitor, widescreen and scaling.","Полный экран, монитор, широкий экран и масштабирование."},
+    {"Filters, CRT effects and sprite options.","Фильтры, эффекты ЭЛТ и параметры спрайтов."},
+    {"Colour profiles, picture adjustments and accessibility filters.","Цветовые профили, коррекция изображения и фильтры доступности."},
+    {"Volume, latency and custom soundtracks (MSU-1 music packs).","Громкость, задержка и собственные саундтреки (музыкальные наборы MSU-1)."},
+    {"Keyboard and joypad bindings for both players.","Назначение клавиш и кнопок геймпадов для обоих игроков."},
+    {"How these menus look: Storybook (bright and chunky), Retro (black, bricks and a pixel font), Themed Dark (dark, under the game's own heading) or Classic (the original dark panel).","Внешний вид меню: «Книжный» (светлый и объёмный), «Ретро» (чёрный фон, кирпичи и пиксельный шрифт), «Тёмный» (оформление под стиль игры) или «Классический» (исходная тёмная панель)."},
+    {"Put PNG or JPG pictures in the covers folder (Open Covers Folder below): smb1, lostlevels, smb2, smb3 and allstars (the single card), and background.","Поместите изображения PNG или JPG в папку covers (кнопка «Открыть папку обложек» ниже): smb1, lostlevels, smb2, smb3, allstars (общая карточка) и background."},
+    {"The cards show your own cover pictures in place of their live previews; a card without one keeps its preview. ","На карточках вместо предпросмотра игры будут показаны ваши обложки. Если обложки нет, останется предпросмотр. "},
+    {"A picture from your phone for this card (turn Game Covers on to see it).","Изображение с телефона для этой карточки (включите «Обложки игр», чтобы увидеть его)."},
+    {"A picture from your phone for the launcher (turn Custom Background on).","Изображение с телефона для главного меню (включите «Свой фон»)."},
+    {"A covers folder is ready beside the .xex - copy your pictures there over FTP","Папка covers создана рядом с .xex — скопируйте туда изображения по FTP."},
+    {"Makes the covers folder beside the .xex. After adding pictures, switch Game Covers (or Custom Background) off and on again to read them.","Создаёт папку covers рядом с .xex. После добавления изображений выключите и снова включите «Обложки игр» (или «Свой фон»), чтобы перечитать их."},
+    {"Covers folder opened - pictures are read when you switch Game Covers on","Папка обложек открыта — изображения будут прочитаны после включения «Обложки игр»."},
+    {"Where your covers and background go. After adding pictures, switch Game Covers (or Custom Background) off and on again to read them.","Папка для обложек и фонового изображения. После добавления изображений выключите и снова включите «Обложки игр» (или «Свой фон»), чтобы перечитать их."},
+    {"Mario and Luigi play at once, Luigi on controller 2, in Super Mario Bros., The Lost Levels and Super Mario Bros. 3 (the screen follows both; a player left idle a few seconds is brought along). Each of those games' title screens also has CO-OP GAME, which sets this.","Марио и Луиджи играют одновременно (Луиджи — на геймпаде 2) в Super Mario Bros., The Lost Levels и Super Mario Bros. 3. Экран следует за обоими игроками; если один бездействует несколько секунд, его перемещает к другому. В заставке каждой из этих игр также есть пункт CO-OP GAME, который включает этот режим."},
+    {"Press A, then the button to use with Back held.","Нажмите A, затем кнопку, которую нужно использовать при удержании Back."},
+    {"Press A, then the controller button to use.","Нажмите A, затем кнопку геймпада, которую нужно назначить."},
+    {"Save state","Быстрое сохранение"},
+    {"Load state","Быстрая загрузка"},
+    {"Fast forward (hold)","Ускорение (удерживать)"},
+    {"Rewind (hold)","Перемотка назад (удерживать)"},
+    {"Cheats, Level Select, Fast Forward and Rewind come back. Achievements count again after Reset Game.","Читы, выбор уровня, ускорение и перемотка снова станут доступны. Достижения снова будут засчитываться после перезапуска игры."},
+    {"On: earn achievements; cheats, level select, fast forward and rewind are off. Off: those come back.","Вкл.: достижения засчитываются, читы, выбор уровня, ускорение и перемотка отключены. Выкл.: эти возможности снова доступны."},
+    {"Achievements exported: achievements.csv and icons","Достижения экспортированы: achievements.csv и значки."},
+    {"Writes achievements.csv (ID, title, description, points, trophy, hidden, progress, unlocked and when, icons) and an icons folder, earned and locked, for tools such as PlayniteAchievements' spreadsheet import.","Создаёт файл achievements.csv (ID, название, описание, очки, трофей, скрытое, прогресс, разблокировано и дата получения), а также папку icons с изображениями полученных и недоступных наград для импорта в программы вроде PlayniteAchievements."},
+    {"Across the collection","За всю коллекцию"},
+    {"Each one pops up as you earn it; the menu's Achievements page lists them all.","Каждое достижение появляется на экране сразу после получения; полный список доступен в меню «Достижения»."},
+    {"Cheats, Level Select, Fast Forward and Rewind stay available. Turn achievements on again in Options.","Читы, выбор уровня, ускорение и перемотка остаются доступны. Включите достижения снова в настройках."},
+    {"Xbox 360 port","Порт для Xbox 360"},
+    {"Ported by","Портировал"},
+    {"The port of the PC port to the Xbox 360.","Перенос версии для ПК на Xbox 360."},
+    {"Built with","Создано с помощью"},
+    {"Xbox 360 homebrew SDK","SDK для homebrew на Xbox 360"},
+    {"The toolchain and system library.","Компилятор и системная библиотека."},
+    {"Vulkan on Xenos","Vulkan для Xenos"},
+    {"The graphics.","Графическая подсистема."},
+    {"Controllers and sound.","Геймпады и звук."},
+    {"Text (public domain).","Текст (общественное достояние)."},
+    {"Bitstream Vera licence","Лицензия Bitstream Vera"},
+    {"The menus' font. Bitstream Vera is a trademark of Bitstream, Inc.","Шрифт меню. Bitstream Vera является товарным знаком Bitstream, Inc."},
+    {"Find me over at","Найти меня можно здесь"},
+    {"Opens it in your web browser.","Открывает ссылку в браузере."},
+    {"Borderless is recommended. Alt+Enter or F11 toggles windowed mode.","Рекомендуется режим без рамки. Alt+Enter или F11 переключает оконный режим."},
+    {"Choose which display the game appears on.","Выберите экран, на котором будет отображаться игра."},
+    {"Window height as a multiple of the original 224 lines.","Высота окна, кратная исходным 224 строкам изображения."},
+    {"F11 toggles windowed mode.","F11 переключает оконный режим."},
+    {"Widescreen shows more of each level to the left and right. Auto matches your display.","Широкий экран показывает больше уровня слева и справа. Авто подбирает соотношение под ваш экран."},
+    {"Integer scaling keeps every pixel the same size (with CRT pixels, as close to 8:7 as whole screen pixels allow).","Целочисленное масштабирование сохраняет одинаковый размер пикселей (для ЭЛТ-пропорций — максимально близко к 8:7 с учётом целых пикселей экрана)."},
+    {"In widescreen, move score, lives and timers out to the screen edges (SMB3's status bar stays centred).","В широком режиме счёт, жизни и таймеры перемещаются к краям экрана (строка состояния SMB3 остаётся по центру)."},
+    {"Active: enemies spawn at the edge of the wide view and behave normally there. Original: identical to the 4:3 game.","Активно: враги появляются у края расширенной области и ведут себя там как обычно. Оригинал: поведение соответствует версии 4:3."},
+    {"What fills the screen where the game has nothing to show (menus, 4:3).","Что отображать в пустых областях экрана (меню, режим 4:3)."},
+    {"On: synchronise with the display. Off: show frames at the game's own 60 fps (best with G-SYNC / FreeSync).","Вкл.: синхронизация с экраном. Выкл.: вывод кадров с исходной частотой игры 60 кадр/с (лучше с G-SYNC / FreeSync)."},
+    {"Sharper motion: a black frame between the game's frames, like a CRT. Needs a 120 Hz screen (or 180 / 240 Hz) and VSync; the picture gets darker.","Более чёткое движение: между кадрами игры вставляется чёрный кадр, как на ЭЛТ. Требуется экран 120 Гц (или 180/240 Гц) и вертикальная синхронизация; изображение станет темнее."},
+    {"Smoother motion on 100 Hz and faster screens: the refreshes between the game's 60 frames show in-between pictures (scrolling and sprites part of the way). The game still runs at 60; the picture is one frame later. With VSync off (G-SYNC / FreeSync) they're shown at the screen's rate. Not with Black Frame Insertion.","Более плавное движение на экранах от 100 Гц: между 60 кадрами игры отображаются промежуточные изображения (частичное перемещение фона и спрайтов). Игра по-прежнему работает при 60 кадр/с; изображение отстаёт на один кадр. При выключенной синхронизации (G-SYNC / FreeSync) кадры выводятся с частотой экрана. Не работает вместе со вставкой чёрных кадров."},
+    {"Sharp Bilinear keeps pixels crisp without uneven sizes.","Чёткая билинейная фильтрация сохраняет резкость пикселей без неравномерного масштабирования."},
+    {"RetroArch slang shader presets (.slangp) from the 'shaders' folder next to the game, in place of the filter above (and the colour settings).","Пресеты шейдеров RetroArch (.slangp) из папки shaders рядом с игрой — вместо фильтра выше и настроек цвета."},
+    {"Strength of the CRT and LCD effects.","Интенсивность эффектов ЭЛТ и ЖК-экрана."},
+    {"Simulated curved CRT glass.","Имитация изогнутого стекла ЭЛТ."},
+    {"Reduce sprite flicker by lifting the 32 sprites per line hardware limit.","Уменьшает мерцание спрайтов, снимая аппаратное ограничение в 32 спрайта на строку."},
+    {"Overall colour style of the picture.","Общий цветовой стиль изображения."},
+    {"Alternate outfit colours for Mario in Super Mario Bros. and The Lost Levels.","Альтернативные цвета костюма Марио в Super Mario Bros. и The Lost Levels."},
+    {"Alternate outfit colours for Luigi in Super Mario Bros. and The Lost Levels (co-op, or playing as Luigi).","Альтернативные цвета костюма Луиджи в Super Mario Bros. и The Lost Levels (кооператив или игра за Луиджи)."},
+    {"Negative values are cooler (bluer), positive values warmer.","Отрицательные значения делают изображение холоднее (синее), положительные — теплее."},
+    {"Shifts colours so they are easier to tell apart with colour blindness.","Корректирует цвета, чтобы их было легче различать при нарушении цветового восприятия."},
+    {"The games' music (and a music pack's). 0% turns the music off and keeps the sound effects.","Музыка игр (и выбранного музыкального набора). При 0% музыка отключается, звуковые эффекты остаются."},
+    {"Jumps, coins, stomps and the rest. 0% turns them off and keeps the music.","Прыжки, монеты, удары и остальные эффекты. При 0% эффекты отключаются, музыка остаётся."},
+    {"Starts when you next start a game. ","Включится при следующем запуске игры. "},
+    {"Choose Restart With This Pack below to hear it now (or it starts with your next game). ","Чтобы включить набор сейчас, выберите ниже «Перезапустить с этим набором» (иначе он включится при следующем запуске игры). "},
+    {"Starts the game again from its title with the chosen music pack (or none).","Перезапускает игру с заставки с выбранным музыкальным набором (или без него)."},
+    {"The msu folder beside the .xex is ready: one folder per pack","Папка msu создана рядом с .xex: для каждого набора нужна отдельная подпапка."},
+    {"Where music packs go: an msu folder beside the .xex, one folder per pack.","Папка для музыкальных наборов: каталог msu рядом с .xex, отдельная подпапка для каждого набора."},
+    {"Positional layout: the bottom face button is SNES B","Расположение кнопок: нижняя лицевая кнопка соответствует SNES B."},
+    {"Press Enter / A to change.","Нажмите Enter / A, чтобы изменить назначение."},
+    {"Which game's levels are listed.","Выберите, уровни какой игры отображать."},
+    {"Who plays the level (chosen for you on the character select).","Кто проходит уровень (персонаж выбирается на экране выбора героя)."},
+    {"One player, or Mario and Luigi at once (Luigi on controller 2), as the title screen's CO-OP GAME.","Один игрок или Марио и Луиджи одновременно (Луиджи на геймпаде 2), как в режиме CO-OP GAME на заставке."}
+};
   return table;
 }
 std::string translateUi(const std::string& source) {
@@ -547,6 +647,12 @@ std::string translateUi(const std::string& source) {
   }
   if (source.rfind("Slot ", 0) == 0 && source.find(" is empty") != std::string::npos)
     return "Слот " + source.substr(5, source.find(" is empty") - 5) + " пуст";
+  const std::string progressPrefix = "Its progress in ";
+  const std::string lostSuffix = " will be lost.";
+  if (source.rfind(progressPrefix, 0) == 0 && source.size() > progressPrefix.size() + lostSuffix.size() &&
+      source.compare(source.size() - lostSuffix.size(), lostSuffix.size(), lostSuffix) == 0)
+    return "Прогресс в " + source.substr(progressPrefix.size(), source.size() - progressPrefix.size() - lostSuffix.size()) +
+           " будет потерян.";
   const std::string versionPrefix = "Version ";
   const std::string versionMiddle = " is available - select the badge, or Options > Get Version ";
   if (source.rfind(versionPrefix, 0) == 0) {
@@ -572,18 +678,41 @@ std::string translateUi(const std::string& source) {
   };
   replaceAll("Xbox 360 Edition", "Версия для Xbox 360");
   replaceAll("Super Nintendo classics", "Классика Super Nintendo");
+  replaceAll("1-2 Players", "1–2 игрока");
+  replaceAll("1 Player", "1 игрок");
+  replaceAll("Second Quest", "Второй квест");
+  replaceAll("Empty", "Пусто");
+  replaceAll(" download page in your browser", " — страница загрузки в браузере");
+  replaceAll(" in your browser", " в браузере");
+  replaceAll(" in co-op", " в кооперативе");
+  replaceAll(" to run the game at 4x speed (sound off).", " для ускорения игры в 4 раза (звук выключен).");
+  replaceAll(" to step back through the last minute of play. Saved game progress is never undone.",
+             " для перемотки на последнюю минуту игры. Прогресс сохранений при этом не откатывается.");
+  replaceAll(" in game).", " в игре).");
+  replaceAll(" from your next Reset Game", " со следующего перезапуска игры");
+  replaceAll(" left for the All-Stars menu: back to the launcher", " — назад в меню All-Stars: возврат в главное меню");
+  replaceAll(" to earn across ", " для получения в ");
+  replaceAll(" unlocked", " разблокировано");
+
   replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
   replaceAll(" Hz, ", " Гц, ");
   replaceAll(" in-between", " промежуточных кадров");
   if (adjusted.size() > 3 && adjusted.compare(adjusted.size() - 3, 3, " Hz") == 0)
     adjusted.replace(adjusted.size() - 3, 3, " Гц");
   if (adjusted != source) return adjusted;
+  const std::string availableSuffix = " available";
+  if (source.size() > availableSuffix.size() && source[0] == 'v' &&
+      source.compare(source.size() - availableSuffix.size(), availableSuffix.size(), availableSuffix) == 0)
+    return "Доступна версия " + source.substr(1, source.size() - 1 - availableSuffix.size());
   static const std::pair<const char*, const char*> prefixes[] = {
     {"Choose Cover: ", "Выбрать обложку: "}, {"Get Version ", "Загрузить версию "},
     {"Version ", "Версия "}, {"Update available: v", "Доступно обновление: v"},
     {"Slot ", "Слот "}, {"State ", "Слот "}, {"File ", "Файл "}, {"Track ", "Трек "},
     {"Player ", "Игрок "}, {"World ", "Мир "}, {"Pad ", "Геймпад "},
-    {"Progress ", "Прогресс "}, {"Press a button for ", "Нажмите кнопку для "},
+    {"Progress ", "Прогресс "}, {"Exported to ", "Экспортировано в "}, {"Secret: ", "Секрет: "},
+    {"Menu button", "Кнопка Menu"}, {"Joypad", "Геймпад"}, {"Keyboard", "Клавиатура"},
+    {"Saves the game picture (without the menu) to the screenshots folder (", "Сохраняет снимок игры (без меню) в папку скриншотов ("},
+    {"Press a button for ", "Нажмите кнопку для "},
     {"Opened the version ", "Открыта страница версии "}, {"Opened ", "Открыта страница "},
     {"Not used: ", "Не используется: "}, {"Playing ", "Воспроизводится "},
     {"Erase File ", "Удалить файл "}, {"Hold ", "Удерживайте "}, {"Start ", "Запустить "}
@@ -597,9 +726,9 @@ std::string translateUi(const std::string& source) {
 }
 }  // namespace
 
-std::wstring widenUiUtf8(const std::string& s) { return widenUtf8(translateUi(s)); }
+std::string translateUiUtf8(const std::string& s) { return translateUi(s); }
 
-std::wstring widenUtf8(const std::string& s) {
+static std::wstring decodeUtf8(const std::string& s) {
   std::wstring w;
   w.reserve(s.size());
   for (size_t i = 0; i < s.size();) {
@@ -628,6 +757,10 @@ std::wstring widenUtf8(const std::string& s) {
   }
   return w;
 }
+
+std::wstring widenUtf8(const std::string& s) { return decodeUtf8(s); }
+
+std::wstring widenUiUtf8(const std::string& s) { return decodeUtf8(translateUi(s)); }
 
 std::string narrowUtf8(const std::wstring& w) {
   std::string s;

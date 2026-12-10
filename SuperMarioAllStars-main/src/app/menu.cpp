@@ -65,8 +65,8 @@ MenuItem MenuItem::separator(std::string l) {
   return m;
 }
 
-std::wstring widenUiUtf8(const std::string& s);
-std::wstring Menu::widen(const std::string& s) { return widenUiUtf8(s); }
+std::wstring Menu::widen(const std::string& s) { return widenUtf8(s); }
+std::wstring Menu::widenUi(const std::string& s) { return widenUiUtf8(s); }
 
 namespace {
 // The palette (as in the Mickey & Donald Collection's menus).
@@ -127,24 +127,7 @@ const PixelChar kPixelFont[] = {
     {L'Q', {14, 17, 17, 17, 21, 18, 13}}, {L'R', {30, 17, 17, 30, 20, 18, 17}},   {L'S', {15, 16, 16, 14, 1, 1, 30}},
     {L'T', {31, 4, 4, 4, 4, 4, 4}},       {L'U', {17, 17, 17, 17, 17, 17, 14}},   {L'V', {17, 17, 17, 17, 17, 10, 4}},
     {L'W', {17, 17, 17, 21, 21, 21, 10}}, {L'X', {17, 17, 10, 4, 10, 17, 17}},    {L'Y', {17, 17, 10, 4, 4, 4, 4}},
-    {L'Z', {31, 1, 2, 4, 8, 16, 31}},
-    {L'А', {14,17,17,31,17,17,17}}, {L'Б', {31,16,16,30,17,17,30}},
-    {L'В', {30,17,17,30,17,17,30}}, {L'Г', {31,16,16,16,16,16,16}},
-    {L'Д', {6,10,10,10,17,31,17}}, {L'Е', {31,16,16,30,16,16,31}},
-    {L'Ё', {10,31,16,30,16,16,31}}, {L'Ж', {21,21,14,4,14,21,21}},
-    {L'З', {30,1,1,14,1,1,30}}, {L'И', {17,19,21,21,25,17,17}},
-    {L'Й', {4,10,17,19,21,25,17}}, {L'К', {17,18,20,24,20,18,17}},
-    {L'Л', {7,9,9,9,17,17,17}}, {L'М', {17,27,21,21,17,17,17}},
-    {L'Н', {17,17,17,31,17,17,17}}, {L'О', {14,17,17,17,17,17,14}},
-    {L'П', {31,17,17,17,17,17,17}}, {L'Р', {30,17,17,30,16,16,16}},
-    {L'С', {15,16,16,16,16,16,15}}, {L'Т', {31,4,4,4,4,4,4}},
-    {L'У', {17,17,10,4,4,8,16}}, {L'Ф', {4,14,21,21,21,14,4}},
-    {L'Х', {17,17,10,4,10,17,17}}, {L'Ц', {18,18,18,18,18,31,1}},
-    {L'Ч', {17,17,17,15,1,1,1}}, {L'Ш', {21,21,21,21,21,21,31}},
-    {L'Щ', {21,21,21,21,21,31,1}}, {L'Ъ', {24,8,14,9,9,9,14}},
-    {L'Ы', {17,17,25,21,21,21,25}}, {L'Ь', {16,16,30,17,17,17,30}},
-    {L'Э', {14,17,1,7,1,17,14}}, {L'Ю', {18,21,21,29,21,21,18}},
-    {L'Я', {15,17,17,15,5,9,17}},     {L'[', {14, 8, 8, 8, 8, 8, 14}},        {L']', {14, 2, 2, 2, 2, 2, 14}},
+    {L'Z', {31, 1, 2, 4, 8, 16, 31}},     {L'[', {14, 8, 8, 8, 8, 8, 14}},        {L']', {14, 2, 2, 2, 2, 2, 14}},
     {L'_', {0, 0, 0, 0, 0, 0, 31}},       {0x2191, {4, 14, 21, 4, 4, 4, 4}},      {0x2193, {4, 4, 4, 4, 21, 14, 4}},
     {0x2190, {0, 4, 8, 31, 8, 4, 0}},     {0x2192, {0, 4, 2, 31, 2, 4, 0}},       {0x25C0, {2, 6, 14, 30, 14, 6, 2}},
     {0x25B6, {8, 12, 14, 15, 14, 12, 8}}, {0x2713, {0, 1, 1, 2, 18, 12, 4}},      {0x2022, {0, 0, 14, 14, 14, 0, 0}},
@@ -153,8 +136,6 @@ const PixelChar kPixelFont[] = {
 
 const PixelChar* pixelChar(wchar_t c) {
   if (c >= L'a' && c <= L'z') c = (wchar_t)(c - 32);
-  if (c >= 0x0430 && c <= 0x044F) c = (wchar_t)(c - 0x20);
-  if (c == 0x0451) c = 0x0401;
   if (c == 0xE9 || c == 0xC9) c = L'E';  // (é)
   if (c == 0x2019) c = L'\'';
   if (c == 0x2013 || c == 0x2014) c = L'-';
@@ -178,6 +159,10 @@ std::wstring pixelString(const std::wstring& s) {
     else o += L'?';
   }
   return o;
+}
+
+bool hasCyrillic(const std::wstring& s) {
+  return std::any_of(s.begin(), s.end(), [](wchar_t c) { return c >= 0x0400 && c <= 0x045F; });
 }
 }  // namespace
 
@@ -218,25 +203,27 @@ void Menu::pixelText(const std::wstring& s, RectF r, float size, ColorF c, TextA
 void Menu::displayText(const std::wstring& s, RectF r, float size, ColorF fill, ColorF edge, float edgeW,
                        TextAlign align) {
   if (!cv_) return;
-  if (style == kRetro) {
+  if (style == kRetro && !hasCyrillic(s)) {
     pixelText(s, r, size, fill, align, kParaCenter);
     return;
   }
+  const float drawSize = style == kRetro ? size * 0.78f : size;
   if (edgeW > 0) {  // (an outline: the text drawn around it first)
     for (int k = 0; k < 8; k++) {
       const float ang = k * 3.14159265f / 4;
       cv_->titleText(s, rectF(r.left + std::cos(ang) * edgeW, r.top + std::sin(ang) * edgeW,
                               r.right + std::cos(ang) * edgeW, r.bottom + std::sin(ang) * edgeW),
-                     size, edge, align);
+                     drawSize, edge, align);
     }
-    cv_->titleText(s, rectF(r.left, r.top + edgeW * 1.4f, r.right, r.bottom + edgeW * 1.4f), size, edge, align);
+    cv_->titleText(s, rectF(r.left, r.top + edgeW * 1.4f, r.right, r.bottom + edgeW * 1.4f), drawSize, edge, align);
   }
-  cv_->titleText(s, r, size, fill, align);
+  cv_->titleText(s, r, drawSize, fill, align);
 }
 
 float Menu::displayMeasure(const std::wstring& s, float size) {
   if (!cv_ || s.empty()) return 0.0f;
-  return style == kRetro ? pixelMeasure(s, size) : cv_->measureTitle(s, size);
+  return style == kRetro && !hasCyrillic(s) ? pixelMeasure(s, size)
+       : cv_->measureTitle(s, style == kRetro ? size * 0.78f : size);
 }
 
 void Menu::drawBricks(RectF r, ColorF brick, ColorF mortar, float bh, float a) {
@@ -298,8 +285,11 @@ void Menu::text(const std::wstring& s, RectF r, float size, bool bold, ColorF c,
 void Menu::text(const std::wstring& s, RectF r, float size, int weight, ColorF c,
                 TextAlign align, ParaAlign palign) {
   if (!cv_) return;
-  if (style == kRetro) pixelText(s, r, size * 0.78f, c, align, palign);  // (pixels read larger: a little smaller)
-  else cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
+  if (style == kRetro && !hasCyrillic(s))
+    pixelText(s, r, size * 0.78f, c, align, palign);
+  else
+    cv_->text(s, r, style == kRetro ? size * 0.78f : size,
+              style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
 }
 
 float Menu::measure(const std::wstring& s, float size, bool bold) {
@@ -308,8 +298,9 @@ float Menu::measure(const std::wstring& s, float size, bool bold) {
 
 float Menu::measure(const std::wstring& s, float size, int weight) {
   if (!cv_ || s.empty()) return 0.0f;
-  if (style == kRetro) return pixelMeasure(s, size * 0.78f);
-  return cv_->measure(s, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight);
+  if (style == kRetro && !hasCyrillic(s)) return pixelMeasure(s, size * 0.78f);
+  return cv_->measure(s, style == kRetro ? size * 0.78f : size,
+                      style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight);
 }
 
 void Menu::fillRound(RectF r, float radius, ColorF c) { roundRect(r, radius, c); }
@@ -511,7 +502,7 @@ void Menu::drawToasts(int w, int h, float s) {
   for (size_t i = 0; i < toasts_.size(); i++) {
     const Toast& t = toasts_[bottom ? toasts_.size() - 1 - i : i];  // newest nearest the edge
     float a = std::min(1.0f, t.time * 3.0f) * std::min(1.0f, (t.total - t.time) * 6.0f + 0.2f);
-    std::wstring ws = widen(t.text);
+    std::wstring ws = widenUi(t.text);
     float tw = std::min(measure(ws, size, false), w * 0.8f);
     float bw = tw + h * 0.05f;
     RectF r = bottom ? rectF((w - bw) * 0.5f, y, (w + bw) * 0.5f, y + th)
@@ -536,7 +527,7 @@ void Menu::drawBanner(int w, int h, float s) {
   const float kIn = 0.35f, kStay = 4.0f;
   float a = b.t < kIn ? b.t / kIn : b.t > kIn + kStay ? std::max(0.0f, 1.0f - (b.t - kIn - kStay) / 0.5f) : 1.0f;
   float slide = b.t < kIn ? 1.0f - (1.0f - a) * (1.0f - a) : 1.0f;
-  const std::wstring head = L"Достижение получено", name = widen(b.name), desc = widen(b.desc);
+  const std::wstring head = L"Достижение получено", name = widenUi(b.name), desc = widenUi(b.desc);
   float ss = 19 * s, sb = 26 * s;
   float ls = ss * kLine, lb = sb * kLine, pad = ls * 0.55f;
   float textH = ls + lb + (desc.empty() ? 0.0f : ls);
@@ -592,7 +583,7 @@ void Menu::drawOsd(int w, int h, const std::string& fps, const std::string& stat
   float s = std::max(h / 1080.0f, 0.55f);
   auto card = [&](RectF r, const std::string& t, ColorF c) {
     roundRect(r, (r.bottom - r.top) * 0.3f, rgb(0x181C26, 0.85f));
-    text(widen(t), r, 20 * s, true, c, kAlignCenter);
+    text(widenUi(t), r, 20 * s, true, c, kAlignCenter);
   };
   if (!status.empty()) card(rectF(16 * s, 16 * s, 236 * s, 52 * s), status, rgb(0xFFD866));
   if (!fps.empty()) card(rectF(w - 196 * s, 16 * s, w - 16 * s, 52 * s), fps, rgb(0x9BE59B));
@@ -663,12 +654,12 @@ void Menu::draw(int w, int h, float anim) {
   }
   if (stack_.size() > 1) {  // breadcrumb: the pages this one was opened from
     std::wstring crumb;
-    for (size_t i = 0; i + 1 < stack_.size(); i++) crumb += widen(stack_[i]->title) + L"  »  ";
+    for (size_t i = 0; i + 1 < stack_.size(); i++) crumb += widenUi(stack_[i]->title) + L"  »  ";
     text(crumb, rectF(tx, y, panel.right - pad, y + lhSmall), fit(crumb, sizeSmall, false, inner), false,
          rgb(themed ? 0xE8ECF4 : L.crumb, a));
     y += lhSmall;
   }
-  std::wstring title = widen(p->title);
+  std::wstring title = widenUi(p->title);
   float titleRoom = inner;
   closeHit_ = RectF{};
   if (touchUi) {
@@ -703,7 +694,7 @@ void Menu::draw(int w, int h, float anim) {
   y += lhTitle;
   if (themed) y = std::max(y, headTop);
   if (!p->subtitle.empty()) {
-    std::wstring sub = widen(p->subtitle);
+    std::wstring sub = widenUi(p->subtitle);
     text(sub, rectF(tx, y - lhSmall * 0.15f, panel.right - pad, y + lhSmall * 0.85f),
          fit(sub, sizeSmall, false, inner), false, rgb(L.sub, a));
     y += lhSmall;
@@ -754,9 +745,9 @@ void Menu::draw(int w, int h, float anim) {
     if (it.kind == MenuItem::Separator) {
       if (!it.label.empty()) {
         const RectF hr = rectF(tx, ry + row - lhSmall * 1.25f, vx, ry + row - lhSmall * 0.05f);
-        if (story) displayText(widen(it.label), hr, sizeSmall * 1.25f, withA(accent_, a), rgb(0, 0), 0.0f);
-        else if (retro) text(widen(it.label), hr, sizeSmall, true, rgb(kRetroGold, a));
-        else text(widen(it.label), hr, sizeSmall, true, withA(accent_, 0.9f * a));
+        if (story) displayText(widenUi(it.label), hr, sizeSmall * 1.25f, withA(accent_, a), rgb(0, 0), 0.0f);
+        else if (retro) text(widenUi(it.label), hr, sizeSmall, true, rgb(kRetroGold, a));
+        else text(widenUi(it.label), hr, sizeSmall, true, withA(accent_, 0.9f * a));
       }
       continue;
     }
@@ -795,7 +786,7 @@ void Menu::draw(int w, int h, float anim) {
     ColorF vcol = rgb(!en ? L.dim : sel ? L.rowSel : L.value, a);
     const float lx = tx + (sel ? std::max(cursor, story || retro || themed ? 0.0f : pad * 0.35f) : retro ? sizeBody * 0.81f : 0);
     const RectF rr = rectF(lx, ry, vx, ry + row);
-    std::wstring label = widen(it.label);
+    std::wstring label = widenUi(it.label);
     // the value on the right, and what the label may use
     std::wstring val;
     float valRoom = 0;  // space the value's control takes
@@ -825,7 +816,7 @@ void Menu::draw(int w, int h, float anim) {
         }
         valRoom = sw + sh * 0.7f;
         if (it.valueText) {  // a note beside the switch (what the setting needs, ...)
-          std::wstring note = widen(it.valueText());
+          std::wstring note = widenUi(it.valueText());
           float right = vx - sw - sh * 0.7f, left = lx + measure(label, sizeBody, sel) + sh;
           float room = std::max(0.0f, right - left);
           float w0 = measure(note, sizeBody, false);
@@ -841,7 +832,7 @@ void Menu::draw(int w, int h, float anim) {
         else if (it.get && it.options) {
           auto o = it.options();
           int v = it.get();
-          val = widen((v >= 0 && v < (int)o.size()) ? o[v] : "?");
+          val = widenUi((v >= 0 && v < (int)o.size()) ? o[v] : "?");
         }
         if (sel) val = L"◀  " + val + L"  ▶";
         break;
@@ -922,8 +913,8 @@ void Menu::draw(int w, int h, float anim) {
   else if (!retro)
     cv_->fillRect(rectF(tx, fy, panel.right - pad, fy + std::max(1.0f, H / 720.0f)), colorF(1, 1, 1, 0.19f * a));
   std::wstring help;
-  if (capturing) help = widen(captureText);
-  else if (n > 0 && p->sel < n && selectable(p->items[p->sel])) help = widen(p->items[p->sel].help);
+  if (capturing) help = widenUi(captureText);
+  else if (n > 0 && p->sel < n && selectable(p->items[p->sel])) help = widenUi(p->items[p->sel].help);
   if (!help.empty()) {
     // words onto lines no wider than the panel; a fourth line's worth goes on the third, shrunk to fit
     std::vector<std::wstring> lines(1);

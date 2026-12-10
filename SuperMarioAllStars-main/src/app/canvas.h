@@ -74,4 +74,6 @@ public:
 
 // UTF-8 to UTF-16 (wchar_t: 16 bits on Windows, 32 elsewhere).
 std::wstring widenUtf8(const std::string& s);
+// UTF-8 conversion for user-facing menu strings only.
+std::wstring widenUiUtf8(const std::string& s);
 std::string narrowUtf8(const std::wstring& w);

@@ -101,7 +101,7 @@ Rgba rgba(ColorF c) {
 // The text's code points: ASCII, Latin-1 and the symbols the menus use (video_gles.cpp's).
 const uint32_t kExtraCps[] = {0x2190, 0x2191, 0x2192, 0x2193, 0x25B6, 0x25C0, 0x2713, 0x2022, 0x266A, 0x2026,
                               0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2605, 0x24B6, 0x24B7, 0x2122,
-                              0x00D7, 0x2715};
+                              0x00D7, 0x2715, 0x2116};
 const float kSizes[] = {9, 11, 13, 15, 17, 19, 22, 25, 28, 32, 36, 41, 47, 54, 62, 71, 82, 94, 108, 124, 142};
 
 }  // namespace
@@ -1181,18 +1181,29 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
   for (uint32_t c = 0x20; c < 0x7F; c++) cps.push_back(c);
   for (uint32_t c = 0xA1; c < 0x100; c++)
     if (c != 0xAD) cps.push_back(c);
-  for (uint32_t c = 0x0400; c <= 0x045F; c++) cps.push_back(c);
+  // Russian UI text: Cyrillic U+0400-U+045F (including Ё/ё).
+  for (uint32_t c = 0x0410; c <= 0x044F; c++) cps.push_back(c);  // Russian А-Я and а-я
+  cps.push_back(0x0401);  // Ё
+  cps.push_back(0x0451);  // ё
   for (uint32_t c : kExtraCps) cps.push_back(c);
   Face* fc = &face(title ? 0 : bold ? 2 : 1);
   if (!fc->ok && !title) fc = &face(1);
   if (!fc->ok) fc = &face(2);
   if (!fc->ok) return false;
   const stbtt_fontinfo* info = &fc->info;
-  Face* fallbackFace = &face(title ? 2 : (bold ? 2 : 1));
-  const stbtt_fontinfo* fallbackInfo = fallbackFace->ok ? &fallbackFace->info : info;
+  // Luckiest Guy has no Cyrillic. Use bundled DejaVu Sans Bold only for missing glyphs.
+  const stbtt_fontinfo* fallbackInfo = nullptr;
+  float fallbackScale = 1.0f;
+  if (title) {
+    Face& fallback = face(2);
+    if (fallback.ok) {
+      fallbackInfo = &fallback.info;
+      fallbackScale = stbtt_ScaleForMappingEmToPixels(
+          fallbackInfo, (float)std::max(1L, std::lround(px)));
+    }
+  }
   // (FreeType's FT_Set_Pixel_Sizes: the em square at px pixels)
   const float scale = stbtt_ScaleForMappingEmToPixels(info, (float)std::max(1L, std::lround(px)));
-  const float fallbackScale = stbtt_ScaleForMappingEmToPixels(fallbackInfo, (float)std::max(1L, std::lround(px)));
   int asc = 0, desc = 0, gap = 0;
   stbtt_GetFontVMetrics(info, &asc, &desc, &gap);
   std::vector<int> meta(2 + cps.size() * 5, 0);
@@ -1205,9 +1216,7 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
     const stbtt_fontinfo* glyphInfo = info;
     float glyphScale = scale;
     int g = stbtt_FindGlyphIndex(glyphInfo, (int)cps[i]);
-    // Luckiest Guy has no Cyrillic. Keep its Latin title glyphs and draw missing
-    // characters from bundled DejaVu Sans instead of replacing them with '?'.
-    if (g == 0 && cps[i] != ' ' && fallbackInfo != info) {
+    if (g == 0 && fallbackInfo) {
       const int fallbackGlyph = stbtt_FindGlyphIndex(fallbackInfo, (int)cps[i]);
       if (fallbackGlyph != 0) {
         glyphInfo = fallbackInfo;

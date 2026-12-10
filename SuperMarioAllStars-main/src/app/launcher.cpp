@@ -530,20 +530,22 @@ void Launcher::draw(Menu& menu, int w, int h) {
               fTitle = std::max(8.0f, std::round(base / 16)), fHuge = std::max(8.0f, std::round(base / 9));
   const auto lh = [](float size, float scale = 1.0f) { return size * scale * kLine; };
   // (the canvas's own text: the menus' style is for the menus and the buttons below)
-  const auto measure = [&](const std::string& t, float size, bool bold) {
-    return t.empty() ? 0.0f : cv->measure(Menu::widen(t), size, bold ? kWeightBold : kWeightNormal);
+  const auto measure = [&](const std::string& t, float size, bool bold, bool uiText = false) {
+    if (t.empty()) return 0.0f;
+    const std::wstring ws = uiText ? Menu::widenUi(t) : Menu::widen(t);
+    return cv->measure(ws, size, bold ? kWeightBold : kWeightNormal);
   };
   // text from its top edge: left, centred on x, or right
   // (over the player's own background picture, text gets a dark outline: it reads over anything)
   const bool customBg = useBg_ && bgArt_.w > 0;
   const auto text = [&](float x, float y, const std::string& t, float size, bool bold, ColorF c, int align,
-                        float scale = 1.0f) {
+                        float scale = 1.0f, bool uiText = false) {
     float sz = size * scale, l = lh(size, scale);
+    const std::wstring ws = uiText ? Menu::widenUi(t) : Menu::widen(t);
     RectF r = align == 0   ? rectF(x, y, x + 20000, y + l)
                     : align == 1 ? rectF(x - 10000, y, x + 10000, y + l)
                                  : rectF(x - 20000, y, x, y + l);
     if (customBg) {
-      const std::wstring ws = Menu::widen(t);
       const float o = std::max(1.0f, sz * 0.07f);
       const TextAlign al = align == 0 ? kAlignLeading : align == 1 ? kAlignCenter : kAlignTrailing;
       for (int k = 0; k < 8; k++) {
@@ -556,7 +558,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
       if (c.r < 0.75f && std::fabs(c.r - c.b) < 0.2f && std::fabs(c.g - c.b) < 0.2f)
         c = colorF(c.r + (1 - c.r) * 0.55f, c.g + (1 - c.g) * 0.55f, c.b + (1 - c.b) * 0.55f, c.a);
     }
-    cv->text(Menu::widen(t), r, sz, bold ? kWeightBold : kWeightNormal, c,
+    cv->text(ws, r, sz, bold ? kWeightBold : kWeightNormal, c,
              align == 0   ? kAlignLeading
              : align == 1 ? kAlignCenter
                           : kAlignTrailing,
@@ -644,13 +646,13 @@ void Launcher::draw(Menu& menu, int w, int h) {
                                                                                                     : updateTag_;
     std::string t = "Update available: v" + ver;
     const float fs = fSmall, bh = lh(fs) * 1.45f, m = logoM;
-    float bw = measure(t, fs, true) + bh * 1.7f;
+    float bw = measure(t, fs, true, true) + bh * 1.7f;
     RectF r;
     if (W - m - bw >= (W + tw) * 0.5f + m) {
       r = rectF(W - m - bw, H * 0.075f, W - m, H * 0.075f + bh);
     } else {
       t = "v" + ver + " available";
-      bw = measure(t, fs, true) + bh * 1.7f;
+      bw = measure(t, fs, true, true) + bh * 1.7f;
       const float top = linkHit_.bottom > linkHit_.top ? linkHit_.bottom + H * 0.012f : m;
       r = rectF(m, top, m + bw, top + bh);
     }
@@ -661,12 +663,12 @@ void Launcher::draw(Menu& menu, int w, int h) {
     menu.outlineRound(r, bh * 0.5f, std::max(2.0f, H / 360.0f), argb(0xFF3A1D0E));
     menu.star(r.left + bh * 0.55f, (r.top + r.bottom) * 0.5f, bh * 0.28f, argb(0xFFFFFFFF), argb(0xFF3A1D0E),
               std::max(1.0f, H / 700.0f));
-    cv->text(Menu::widen(t), rectF(r.left + bh * 1.0f, r.top, r.right - bh * 0.5f, r.bottom), fs, kWeightBold,
+    cv->text(Menu::widenUi(t), rectF(r.left + bh * 1.0f, r.top, r.right - bh * 0.5f, r.bottom), fs, kWeightBold,
              argb(0xFF3A1D0E), kAlignCenter, kParaCenter);
     updateHit_ = r;
   }
   text(W * 0.5f, ty0, std::string("Super Nintendo classics  \xE2\x80\xA2  ") + kEdition + "  \xE2\x80\xA2  v" + version_, fBody, false,
-       argb(0xFF9AA4BA), 1);
+       argb(0xFF9AA4BA), 1, 1.0f, true);
   ty0 += lh(fBody);
 
   // Cards
@@ -766,7 +768,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
       }
     } else if (pv.snes) {
       text((pr.left + pr.right) * 0.5f, (pr.top + pr.bottom) * 0.5f - lh(fSmall) * 0.5f, "Starting\xE2\x80\xA6", fSmall,
-           false, argb(0xFF5A6070), 1);
+           false, argb(0xFF5A6070), 1, 1.0f, true);
     } else {
       // What is missing, shrunk to fit the preview area.
       const std::string head = "ROM not found";
@@ -781,29 +783,31 @@ void Launcher::draw(Menu& menu, int w, int h) {
                                         "(.sfc or .smc, 2048 KB)."};
 #endif
       float bw = 1.0f;
-      for (const auto& l : lines) bw = std::max(bw, measure(l, fSmall, false));
-      float hs = std::min(1.0f, pw * 0.9f / std::max(1.0f, measure(head, fTitle, true)));
+      for (const auto& l : lines) bw = std::max(bw, measure(l, fSmall, false, true));
+      float hs = std::min(1.0f, pw * 0.9f / std::max(1.0f, measure(head, fTitle, true, true)));
       float bs = std::min(1.0f, pw * 0.9f / bw);
       float th = lh(fTitle, hs) * 1.15f + lh(fSmall, bs) * lines.size();
       const float vs = std::min(1.0f, (pr.bottom - pr.top) * 0.9f / th);
       hs *= vs;
       bs *= vs;
       float y = pr.top + ((pr.bottom - pr.top) - th * vs) * 0.5f;
-      text((pr.left + pr.right) * 0.5f, y, head, fTitle, true, argb(0xFFE06A6A), 1, hs);
+      text((pr.left + pr.right) * 0.5f, y, head, fTitle, true, argb(0xFFE06A6A), 1, hs, true);
       y += lh(fTitle, hs) * 1.15f;
       for (const auto& l : lines) {
-        text((pr.left + pr.right) * 0.5f, y, l, fSmall, false, argb(0xFFB0B8C8), 1, bs);
+        text((pr.left + pr.right) * 0.5f, y, l, fSmall, false, argb(0xFFB0B8C8), 1, bs, true);
         y += lh(fSmall, bs);
       }
     }
     float ty = pr.bottom + rad * 0.7f;
     text(cx, ty, ci.title, fTitle, true, an > 0.5f ? c : argb(0xFFE6E9F0), 1, titleFs);
     ty += lh(fTitle, titleFs) * 0.95f;
-    float sfs = std::min(1.0f, rw * 0.94f / std::max(1.0f, measure(ci.subtitle, fSmall, false)));
-    text(cx, ty, ci.subtitle, fSmall, false, argb(0xFF9AA4BA), 1, sfs);
+    float sfs = std::min(1.0f, rw * 0.94f / std::max(1.0f, measure(ci.subtitle, fSmall, false, true)));
+    text(cx, ty, ci.subtitle, fSmall, false, argb(0xFF9AA4BA), 1, sfs, true);
     ty += lh(fSmall) * 1.05f;
     std::string meta = std::string(ci.year) + "  \xE2\x80\xA2  " + (ci.players > 1 ? "1-2 Players" : "1 Player");
-    text(cx, ty, meta, fSmall, false, ci.players > 1 ? lerp(c, colorF(1, 1, 1), 0.3f) : argb(0xFF7C8598), 1);
+    const float metaScale = std::min(1.0f, rw * 0.94f / std::max(1.0f, measure(meta, fSmall, false, true)));
+    text(cx, ty, meta, fSmall, false, ci.players > 1 ? lerp(c, colorF(1, 1, 1), 0.3f) : argb(0xFF7C8598), 1,
+         metaScale, true);
     ty += lh(fSmall) * 1.1f;
     if (haveRom_) text(cx, ty, romLine, fSmall, false, exact_ ? argb(0xFF6FCF8A) : argb(0xFFF0B060), 1, romFs);
     menu.outlineRound(r, rad, std::max(1.5f, H / 400.0f) * (0.5f + an),
@@ -822,8 +826,8 @@ void Launcher::draw(Menu& menu, int w, int h) {
   const float bh = lh(fBody) * 1.6f;
   const auto labelSize = [&](float scale) { return (display ? fBody * 1.12f : retro ? fBody * 0.8f : fBody) * scale; };
   const auto labelW = [&](const char* t, float scale) {
-    const std::wstring w = Menu::widen(t);
-    return display || retro ? menu.displayMeasure(w, labelSize(scale)) : measure(t, fBody * scale, false);
+    const std::wstring w = Menu::widenUi(t);
+    return display || retro ? menu.displayMeasure(w, labelSize(scale)) : measure(t, fBody * scale, false, true);
   };
   float bws[kButtons], total = 0;
   for (int i = 0; i < kButtons; i++) {
@@ -843,7 +847,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
     br.bottom = br.top + bh * bs;
     buttonHits_[i] = br;
     const float bhh = br.bottom - br.top, cy = (br.top + br.bottom) * 0.5f;
-    const std::wstring name = Menu::widen(kButtonNames[i]);
+    const std::wstring name = Menu::widenUi(kButtonNames[i]);
     // (the label's box: past the star or arrow when chosen)
     RectF lr = br;
     if (story) {
@@ -877,7 +881,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
                          kAlignCenter);
       } else {
         text((br.left + br.right) * 0.5f, br.top + (bhh - lh(fBody, bs)) * 0.5f, kButtonNames[i], fBody, false,
-             an > 0.5f ? argb(0xFF10131A) : argb(0xFFD8DDE8), 1, bs);
+             an > 0.5f ? argb(0xFF10131A) : argb(0xFFD8DDE8), 1, bs, true);
       }
     }
     bx += bws[i] + bgap;
@@ -886,10 +890,10 @@ void Launcher::draw(Menu& menu, int w, int h) {
                            : confirmRight_ ? "\xE2\x86\x90\xE2\x86\x92 Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit"
                                            : "\xE2\x86\x90\xE2\x86\x92 Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit";
   if (retro)
-    menu.pixelText(Menu::widen(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall * 0.78f,
-                   argb(0xFFBCBCBC), kAlignCenter, kParaNear);
+    menu.text(Menu::widenUi(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall, false,
+              argb(0xFFBCBCBC), kAlignCenter, kParaNear);
   else
-    text(W * 0.5f, H - lh(fSmall) * 1.6f, keys, fSmall, story, argb(0xFFA3B0CC), 1);
+    text(W * 0.5f, H - lh(fSmall) * 1.6f, keys, fSmall, story, argb(0xFFA3B0CC), 1, 1.0f, true);
 }
 
 bool Launcher::overLink(float x, float y) const {
