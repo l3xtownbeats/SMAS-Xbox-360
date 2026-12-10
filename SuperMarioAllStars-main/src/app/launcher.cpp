@@ -296,15 +296,15 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
   // Starting: through the game select out of sight, the chosen card's first,
   // a few milliseconds of it per refresh.
   using clock = std::chrono::steady_clock;
+  const int N = (int)cards_.size();
 #ifdef SMAS_XENON
   // Keep the selected preview's soundtrack clear of cover capture and hidden-console work.
-  const bool allowBackgroundWork = !sound;
-  if (allowBackgroundWork) runCoverMaker();
+  const bool allowBackgroundWork = !(sound && sel_ < N);
+  if (allowBackgroundWork && audio.queuedFrames() == 0) runCoverMaker();
 #else
   const bool allowBackgroundWork = true;
 #endif
   auto start = clock::now();
-  const int N = (int)cards_.size();
   const int bootChosen = N > 0 ? cards_[(sel_ < N ? sel_ : lastCard_) % N] : -1;
   for (int k = 0; k < N; k++) {
     int i = cards_[(lastCard_ + k) % N];
@@ -774,6 +774,9 @@ void Launcher::draw(Menu& menu, int w, int h) {
       }
     } else if (pv.snes) {
       text((pr.left + pr.right) * 0.5f, (pr.top + pr.bottom) * 0.5f - lh(fSmall) * 0.5f, "Starting\xE2\x80\xA6", fSmall,
+           false, argb(0xFF5A6070), 1, 1.0f, true);
+    } else if (haveRom_) {
+      text((pr.left + pr.right) * 0.5f, (pr.top + pr.bottom) * 0.5f - lh(fSmall) * 0.5f, "Preview paused", fSmall,
            false, argb(0xFF5A6070), 1, 1.0f, true);
     } else {
       // What is missing, shrunk to fit the preview area.
