@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "app/ru_ui.h"
 #include <algorithm>
 #include <cmath>
 
@@ -65,7 +66,7 @@ MenuItem MenuItem::separator(std::string l) {
   return m;
 }
 
-std::wstring Menu::widen(const std::string& s) { return widenUtf8(s); }
+std::wstring Menu::widen(const std::string& s) { return widenUtf8(translateRuUi(s)); }
 
 namespace {
 // The palette (as in the Mickey & Donald Collection's menus).
@@ -516,7 +517,7 @@ void Menu::drawBanner(int w, int h, float s) {
   const float kIn = 0.35f, kStay = 4.0f;
   float a = b.t < kIn ? b.t / kIn : b.t > kIn + kStay ? std::max(0.0f, 1.0f - (b.t - kIn - kStay) / 0.5f) : 1.0f;
   float slide = b.t < kIn ? 1.0f - (1.0f - a) * (1.0f - a) : 1.0f;
-  const std::wstring head = L"Achievement unlocked", name = widen(b.name), desc = widen(b.desc);
+  const std::wstring head = L"Достижение получено", name = widen(b.name), desc = widen(b.desc);
   float ss = 19 * s, sb = 26 * s;
   float ls = ss * kLine, lb = sb * kLine, pad = ls * 0.55f;
   float textH = ls + lb + (desc.empty() ? 0.0f : ls);
@@ -861,7 +862,7 @@ void Menu::draw(int w, int h, float anim) {
       }
       case MenuItem::Bind:
         if (capturing && sel) {
-          val = L"Press…";
+          val = L"Нажмите…";
           vcol = retro ? rgb(kRetroGold, a) : story ? rgb(0xC0281E, a) : withA(accent_, a);
         } else if (it.valueText) {
           val = widen(it.valueText());
@@ -925,8 +926,8 @@ void Menu::draw(int w, int h, float anim) {
     }
   }
   std::wstring keys = !keysHint.empty() ? keysHint
-                     : confirmRight     ? L"↑↓ Select      ←→ Change      Enter / Ⓑ Confirm      Esc / Ⓐ Back"
-                                        : L"↑↓ Select      ←→ Change      Enter / Ⓐ Confirm      Esc / Ⓑ Back";
+                     : confirmRight     ? L"↑↓ Выбор      ←→ Изменить      Enter / Ⓑ Подтвердить      Esc / Ⓐ Назад"
+                                        : L"↑↓ Выбор      ←→ Изменить      Enter / Ⓐ Подтвердить      Esc / Ⓑ Назад";
   const float ky = panel.bottom - lhSmall * 1.45f - (retro ? H * 0.04f : 0.0f);
   text(keys, rectF(tx, ky, panel.right - pad, ky + lhSmall), fit(keys, sizeSmall, false, inner), false, rgb(L.keys, a));
 }
