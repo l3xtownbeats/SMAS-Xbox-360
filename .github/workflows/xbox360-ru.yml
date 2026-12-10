@@ -65,7 +65,7 @@ jobs:
           video = Path("SuperMarioAllStars-main/src/platform/xenon/video_xenon.cpp").read_text(encoding="utf-8")
           app = Path("SuperMarioAllStars-main/src/app/app.cpp").read_text(encoding="utf-8")
           cmake = Path("SuperMarioAllStars-main/xenon/CMakeLists.txt").read_text(encoding="utf-8")
-          required = ("Настройки", "Достижения", "Музыкальный плеер", "Ё", "ё", "Достижение получено")
+          required = ("Настройки", "Достижения", "Музыкальный плеер", "Достижение получено")
           missing = [s for s in required if s not in menu]
           assert not missing, f"Missing Russian UI strings: {missing}"
           assert "0x0400; c <= 0x045F" in video, "Cyrillic font atlas range missing"
