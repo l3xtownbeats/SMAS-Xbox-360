@@ -39,7 +39,7 @@ jobs:
           PREFIX: ${{ github.workspace }}/xsdk-gcc
           WORK: ${{ runner.temp }}/xsdk-gcc-work
           JOBS: 2
-        run: tools/toolchain/build.sh
+        run: bash tools/toolchain/build.sh
 
       - name: Build Xbox shader compiler
         working-directory: ${{ github.workspace }}/glslang-xenon
