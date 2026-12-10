@@ -299,8 +299,8 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
   const int N = (int)cards_.size();
 #ifdef SMAS_XENON
   // Keep the selected preview's soundtrack clear of cover capture and hidden-console work.
-  const bool allowBackgroundWork = !(sound && sel_ < N);
-  if (allowBackgroundWork && audio.queuedFrames() == 0) runCoverMaker();
+  const bool allowBackgroundWork = !(sound && sel_ < N) && audio.queuedFrames() == 0;
+  if (allowBackgroundWork) runCoverMaker();
 #else
   const bool allowBackgroundWork = true;
 #endif
@@ -343,7 +343,7 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
     if (allowBackgroundWork && i != chosen && prev_[i].snes && prev_[i].ready) others[nOthers++] = i;
   const int turn = frames > 0 && nOthers > 0 ? others[drawTurn_ % nOthers] : -1;
   if (frames > 0) drawTurn_++;
-  if (chosen >= 0 && prev_[chosen].snes && prev_[chosen].ready) {
+  if ((sound || allowBackgroundWork) && chosen >= 0 && prev_[chosen].snes && prev_[chosen].ready) {
     Preview& p = prev_[chosen];
     p.owed = 0;
     for (int f = 0; f < frames; f++) {
