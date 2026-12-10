@@ -685,7 +685,7 @@ void App::drawLoadingCard(int w, int h) {
     menu.star(x0 + sr + i * sr * 2.8f, sy - hop, sr, withA(hop > 0 ? colorF(1.0f, 0.83f, 0.0f, 1.0f) : accent, a),
               withA(colorF(0.23f, 0.11f, 0.05f, 1.0f), a), std::max(1.0f, H / 700.0f));
   }
-  menu.text(L"Loading", rectF(x0 + sr * 9.0f, sy - fSmall, x1, sy + fSmall), fSmall, false, withA(k.keys, a));
+  menu.text(L"Загрузка", rectF(x0 + sr * 9.0f, sy - fSmall, x1, sy + fSmall), fSmall, false, withA(k.keys, a));
 }
 #else
 void App::loadState(int slot) {

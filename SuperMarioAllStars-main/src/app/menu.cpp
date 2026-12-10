@@ -159,6 +159,10 @@ std::wstring pixelString(const std::wstring& s) {
   }
   return o;
 }
+
+bool hasCyrillic(const std::wstring& s) {
+  return std::any_of(s.begin(), s.end(), [](wchar_t c) { return c >= 0x0400 && c <= 0x045F; });
+}
 }  // namespace
 
 float Menu::pixelMeasure(const std::wstring& s, float size) {
@@ -198,7 +202,7 @@ void Menu::pixelText(const std::wstring& s, RectF r, float size, ColorF c, TextA
 void Menu::displayText(const std::wstring& s, RectF r, float size, ColorF fill, ColorF edge, float edgeW,
                        TextAlign align) {
   if (!cv_) return;
-  if (style == kRetro) {
+  if (style == kRetro && !hasCyrillic(s)) {
     pixelText(s, r, size, fill, align, kParaCenter);
     return;
   }
@@ -216,7 +220,7 @@ void Menu::displayText(const std::wstring& s, RectF r, float size, ColorF fill, 
 
 float Menu::displayMeasure(const std::wstring& s, float size) {
   if (!cv_ || s.empty()) return 0.0f;
-  return style == kRetro ? pixelMeasure(s, size) : cv_->measureTitle(s, size);
+  return style == kRetro && !hasCyrillic(s) ? pixelMeasure(s, size) : cv_->measureTitle(s, size);
 }
 
 void Menu::drawBricks(RectF r, ColorF brick, ColorF mortar, float bh, float a) {
@@ -278,8 +282,10 @@ void Menu::text(const std::wstring& s, RectF r, float size, bool bold, ColorF c,
 void Menu::text(const std::wstring& s, RectF r, float size, int weight, ColorF c,
                 TextAlign align, ParaAlign palign) {
   if (!cv_) return;
-  if (style == kRetro) pixelText(s, r, size * 0.78f, c, align, palign);  // (pixels read larger: a little smaller)
-  else cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
+  if (style == kRetro && !hasCyrillic(s))
+    pixelText(s, r, size * 0.78f, c, align, palign);
+  else
+    cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
 }
 
 float Menu::measure(const std::wstring& s, float size, bool bold) {
@@ -288,7 +294,7 @@ float Menu::measure(const std::wstring& s, float size, bool bold) {
 
 float Menu::measure(const std::wstring& s, float size, int weight) {
   if (!cv_ || s.empty()) return 0.0f;
-  if (style == kRetro) return pixelMeasure(s, size * 0.78f);
+  if (style == kRetro && !hasCyrillic(s)) return pixelMeasure(s, size * 0.78f);
   return cv_->measure(s, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight);
 }
 

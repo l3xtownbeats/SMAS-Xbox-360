@@ -1,0 +1,69 @@
+name: Xbox 360 RU build
+
+on:
+  push:
+    branches:
+      - ru-ui-cyrillic
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-xbox360:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out the fork
+        uses: actions/checkout@v4
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev curl xz-utils patch python3 cmake ninja-build git zip
+      - name: Get the Xbox 360 SDK projects
+        run: |
+          git clone --depth 1 https://github.com/xenosworks/xsdk.git xsdk-main
+          git clone --depth 1 https://github.com/xenosworks/vulkan4xenon.git vulkan4xenon-main
+          git clone --depth 1 --branch xenon https://github.com/xenosworks/SDL-xenon.git SDL-xenon-xenon
+      - name: Build the Xbox 360 PowerPC toolchain
+        run: |
+          PREFIX="$HOME/xsdk-gcc" WORK="$HOME/xsdk-gcc-work" JOBS="$(nproc)" bash xsdk-main/tools/toolchain/build.sh
+          echo "$HOME/xsdk-gcc/bin" >> "$GITHUB_PATH"
+      - name: Build xsdk
+        run: |
+          cd xsdk-main
+          make -j"$(nproc)"
+      - name: Build vulkan4xenon
+        run: |
+          cd vulkan4xenon-main
+          make XSDK=../xsdk-main
+      - name: Build SDL for Xbox 360
+        run: |
+          cmake -S SDL-xenon-xenon -B SDL-xenon-xenon/build-xsdk -GNinja -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" -DCMAKE_BUILD_TYPE=Release
+          cmake --build SDL-xenon-xenon/build-xsdk -j"$(nproc)"
+      - name: Configure and build Super Mario All-Stars
+        run: |
+          cmake -S SuperMarioAllStars-main/xenon -B build-xenon -GNinja -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/xsdk-main/cmake/xsdk.cmake" -DSDL3_DIR="$GITHUB_WORKSPACE/SDL-xenon-xenon/build-xsdk" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-xenon --target SuperMarioAllStars -j"$(nproc)"
+      - name: Assemble Russian RGH/JTAG package
+        run: |
+          set -euo pipefail
+          mkdir -p release-ru
+          cp build-xenon/SuperMarioAllStars.xex release-ru/SuperMarioAllStars_RU.xex
+          cp INSTALL_RU.txt release-ru/INSTALL_RU.txt
+          cp LICENSE release-ru/LICENSE_XBOX360_PORT.txt
+          cp SuperMarioAllStars-main/LICENSE release-ru/LICENSE_PC_PORT.txt
+          cp SuperMarioAllStars-main/third_party/fonts/DejaVu-LICENSE.txt release-ru/DEJAVU_FONT_LICENSE.txt
+          cp SuperMarioAllStars-main/third_party/fonts/LICENSE.txt release-ru/LUCKIEST_GUY_LICENSE.txt
+          (cd release-ru && sha256sum * > SHA256SUMS.txt)
+          (cd release-ru && zip -9 -q -r ../SuperMarioAllStars_RU_Xbox360_RGH.zip .)
+          sha256sum SuperMarioAllStars_RU_Xbox360_RGH.zip
+      - name: Upload XEX and installation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperMarioAllStars-RU-Xbox360-RGH
+          path: |
+            release-ru/SuperMarioAllStars_RU.xex
+            SuperMarioAllStars_RU_Xbox360_RGH.zip
+          if-no-files-found: error
+          retention-days: 30
