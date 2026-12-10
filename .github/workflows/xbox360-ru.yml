@@ -47,14 +47,14 @@ jobs:
           ).splitlines())
           unexpected = sorted(changed - allowed)
           if unexpected:
-              print("Unexpected files outside the UI localization scope:", *unexpected, sep="\\n")
+              print("Unexpected files outside the UI localization scope:", *unexpected, sep="\n")
               sys.exit(1)
           forbidden = [p for p in changed if any(x in p for x in
               ("/core/", "/game/", "/audio", "/input_", "/roms/", "/assets/"))]
           if forbidden:
-              print("Protected game/audio/input/data paths changed:", *forbidden, sep="\\n")
+              print("Protected game/audio/input/data paths changed:", *forbidden, sep="\n")
               sys.exit(1)
-          print("Scope OK. Changed files:", *sorted(changed), sep="\\n  ")
+          print("Scope OK. Changed files:", *sorted(changed), sep="\n  ")
           PY
 
       - name: Check Russian interface sources
@@ -139,12 +139,12 @@ jobs:
           xex = os.path.join(folder, "SuperMarioAllStars.xex")
           assert os.path.isfile(xex) and os.path.getsize(xex) > 1024 * 1024, "XEX is missing or unexpectedly small"
           digest = hashlib.sha256(open(xex, "rb").read()).hexdigest()
-          with open(os.path.join(folder, "BUILD_INFO.txt"), "w", encoding="utf-8", newline="\\n") as f:
-              f.write("Super Mario All-Stars RU for Xbox 360 (RGH/JTAG)\\n")
-              f.write("Source commit: " + os.environ.get("GITHUB_SHA", "unknown") + "\\n")
-              f.write("XEX SHA-256: " + digest + "\\n")
-              f.write("ROM is not included and was not modified.\\n")
-              f.write("Only interface strings and Cyrillic glyph rendering were changed.\\n")
+          with open(os.path.join(folder, "BUILD_INFO.txt"), "w", encoding="utf-8", newline="\n") as f:
+              f.write("Super Mario All-Stars RU for Xbox 360 (RGH/JTAG)\n")
+              f.write("Source commit: " + os.environ.get("GITHUB_SHA", "unknown") + "\n")
+              f.write("XEX SHA-256: " + digest + "\n")
+              f.write("ROM is not included and was not modified.\n")
+              f.write("Only interface strings and Cyrillic glyph rendering were changed.\n")
           output = "build-xenon/release/SuperMarioAllStars_RU_Xbox360"
           archive = shutil.make_archive(output, "zip", root_dir=folder)
           with zipfile.ZipFile(archive) as z:
