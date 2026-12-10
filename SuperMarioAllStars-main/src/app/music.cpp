@@ -381,11 +381,11 @@ void MusicPlayer::drawVisualizer(Menu& menu, Canvas* cv, RectF r, bool large) {
     title = tracks(curBank_)[curTrack_].name;
   else if (playing_ && curId_)
     title = "Track " + std::to_string(curId_);
-  menu.text(Menu::widen(title), rectF(r.left + pad, y, r.right - pad, y + 40 * s), 28 * s, true,
+  menu.text(Menu::widenUi(title), rectF(r.left + pad, y, r.right - pad, y + 40 * s), 28 * s, true,
             colorF(1, 1, 1));
   y += 40 * s;
   const std::string from = playing_ && msuOn_ ? "  \xE2\x80\xA2  " + msuName_ : std::string();
-  menu.text(Menu::widen(bankName(curBank_) + from), rectF(r.left + pad, y, r.right - pad, y + 28 * s), 18 * s, false,
+  menu.text(Menu::widenUi(bankName(curBank_) + from), rectF(r.left + pad, y, r.right - pad, y + 28 * s), 18 * s, false,
             colorF(0.7f, 0.74f, 0.85f));
   y += 30 * s;
   char tbuf[32];
