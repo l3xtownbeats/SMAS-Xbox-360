@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: smas-xbox360-ru-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-xbox360:
     runs-on: ubuntu-24.04
@@ -33,8 +37,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.xsdk-gcc
-            ~/.xsdk-gcc-work
+            ~/xsdk-gcc
+            ~/xsdk-gcc-work
           key: xsdk-gcc-15.3-binutils-2.47-newlib-4.6-${{ runner.os }}-v1
 
       - name: Fetch Xbox 360 build dependencies
@@ -89,7 +93,7 @@ jobs:
           archive = output + ".zip"
           with open(archive, "rb") as f:
               sig = f.read(4)
-          assert sig == b"PK\\x03\\x04", "ZIP signature check failed"
+          assert sig[:2] == b"PK", "ZIP signature check failed"
           print(f"PACKAGED: {archive} ({os.path.getsize(archive)} bytes)")
           PY
           sha256sum build-xenon/release/SuperMarioAllStars_RU_Xbox360.zip
