@@ -289,6 +289,10 @@ void App::launchGame(GameId g) {
 #endif
   }
   rewind.clear();
+#ifdef SMAS_XENON
+  // Leave the launcher's deeper preview queue before starting the game.
+  audio.setPreviewBuffering(false);
+#endif
   audio.flush();
   achNewRun(cfg.achievements);
   applyConfig();
