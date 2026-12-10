@@ -1,6 +1,8 @@
 #include "menu.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <unordered_map>
 
 MenuItem MenuItem::action(std::string l, std::function<void()> f, std::string h) {
   MenuItem m;
@@ -65,9 +67,144 @@ MenuItem MenuItem::separator(std::string l) {
   return m;
 }
 
-std::wstring Menu::widen(const std::string& s) { return widenUtf8(s); }
+std::wstring Menu::widen(const std::string& s) {
+#ifdef SMAS_LANGUAGE_RU
+  return widenUtf8(translateUiRu(s));
+#else
+  return widenUtf8(s);
+#endif
+}
 
 namespace {
+
+#ifdef SMAS_LANGUAGE_RU
+namespace {
+std::string translateUiRu(const std::string& value) {
+  static const std::unordered_map<std::string, std::string> kRu = {
+    {"Options","Настройки"},{"Achievements","Достижения"},{"Music Player","Музыкальный плеер"},
+    {"Credits","Авторы"},{"Quit","Выход"},{"Display","Экран"},{"Graphics","Графика"},
+    {"Colour","Цвет"},{"Audio","Звук"},{"Controls","Управление"},{"Menu Style","Стиль меню"},
+    {"Storybook","Книжный"},{"Retro","Ретро"},{"Themed Dark","Тёмная тема"},{"Classic","Классический"},
+    {"Launcher","Главный экран"},{"Launcher Shows","На главном экране"},
+    {"Super Mario All-Stars","Super Mario All-Stars"},{"The Four Games","Четыре игры"},
+    {"Game Covers","Обложки игр"},{"Cover Shape","Форма обложки"},{"Fill the Frame","Заполнить область"},
+    {"Whole Cover","Вся обложка"},{"Custom Background","Свой фон"},{"Choose Background","Выбрать фон"},
+    {"Create Covers Folder","Создать папку обложек"},{"Open Covers Folder","Открыть папку обложек"},
+    {"Updates","Обновления"},{"Check for Updates","Проверять обновления"},{"Check Now","Проверить сейчас"},
+    {"Checking...","Проверка..."},{"Gameplay","Игровой процесс"},{"NES Brick Bounce","Отскок от блоков NES"},
+    {"Multiplayer","Совместная игра"},{"Two-Player Co-op","Игра вдвоём"},{"Speed","Скорость"},
+    {"Fast Forward","Ускорение"},{"Rewind","Перемотка назад"},{"Hotkeys","Быстрые кнопки"},
+    {"Paused","Пауза"},{"Resume","Продолжить"},{"Return to the game.","Вернуться в игру."},
+    {"Press Select In Game","Нажмите Select в игре"},{"Save states","Состояния сохранения"},
+    {"Slot","Слот"},{"Save State","Сохранить состояние"},{"Load State","Загрузить состояние"},
+    {"Game","Игра"},{"Level Select","Выбор уровня"},{"Cheats","Читы"},{"Sound Select","Выбор звука"},
+    {"Take Screenshot","Сделать снимок экрана"},{"Reset Game","Перезапустить игру"},
+    {"Return to Launcher","Вернуться на главный экран"},{"Quit to Desktop","Выйти на рабочий стол"},
+    {"Save your settings and exit.","Сохранить настройки и выйти."},
+    {"Reset the game?","Перезапустить игру?"},{"Return to the launcher?","Вернуться на главный экран?"},
+    {"Quit?","Выйти?"},{"Yes","Да"},{"No","Нет"},{"On","Вкл."},{"Off","Выкл."},
+    {"Off (achievements on)","Выкл. (достижения включены)"},{"unbound","Не назначено"},
+    {"Window Size","Размер окна"},{"Pixel Shape","Форма пикселя"},{"CRT (8:7, as on a TV)","ЭЛТ (8:7, как на ТВ)"},
+    {"Square (1:1)","Квадрат (1:1)"},{"Scaling","Масштабирование"},{"Fit","По размеру"},
+    {"Integer (Pixel Perfect)","Целочисленное (пиксель в пиксель)"},{"Stretch","Растянуть"},
+    {"Re-anchor HUD","Закрепить интерфейс"},{"Dim Wrap-Around Sides","Затемнять края экрана"},
+    {"Widescreen Enemies","Враги в широком экране"},{"Original Timing","Оригинальный тайминг"},
+    {"Active In Full View","Активны в полной области"},{"Side Borders","Боковые поля"},
+    {"Black","Чёрные"},{"Blurred Game","Размытая игра"},{"Dark Frame","Тёмная рамка"},
+    {"VSync","Вертикальная синхронизация"},{"Black Frame Insertion","Вставка чёрных кадров"},
+    {"High Frame Rate","Высокая частота кадров"},{"Show FPS","Показывать FPS"},
+    {"Slang Shader","Шейдер Slang"},{"Scanline / Effect Strength","Сила скан-линий / эффекта"},
+    {"Screen Curvature","Кривизна экрана"},{"Remove Sprite Limit","Убрать ограничение спрайтов"},
+    {"Brightness","Яркость"},{"Contrast","Контрастность"},{"Saturation","Насыщенность"},
+    {"Gamma","Гамма"},{"Colour Temperature","Цветовая температура"},
+    {"Colour Vision Assist","Коррекция цветовосприятия"},{"Reset Picture Settings","Сбросить настройки изображения"},
+    {"Volume","Громкость"},{"Music Volume","Громкость музыки"},
+    {"Sound Effects Volume","Громкость звуковых эффектов"},{"Latency","Задержка звука"},
+    {"Mute When Unfocused","Отключать звук в фоне"},{"Custom Soundtrack (MSU-1)","Своя музыка (MSU-1)"},
+    {"Restart With This Pack","Перезапустить с этим набором"},{"Music Pack Volume","Громкость музыкального набора"},
+    {"Create MSU-1 Folder","Создать папку MSU-1"},{"Open MSU-1 Folder","Открыть папку MSU-1"},
+    {"Player 1 Keyboard","Клавиатура игрока 1"},{"Player 1 Joypad","Геймпад игрока 1"},
+    {"Player 2 Keyboard","Клавиатура игрока 2"},{"Player 2 Joypad","Геймпад игрока 2"},
+    {"Player 1 Uses","Устройство игрока 1"},{"Player 2 Uses","Устройство игрока 2"},
+    {"Select Button","Кнопка Select"},{"Opens Menu","Открывает меню"},
+    {"Tap: Game Select  -  Hold: Menu","Нажатие: выбор игры — удержание: меню"},
+    {"Menu Buttons","Кнопки меню"},{"Bottom Confirms","Подтверждение нижней кнопкой"},
+    {"Right Confirms","Подтверждение правой кнопкой"},{"Stick Deadzone","Мёртвая зона стика"},
+    {"Touch screen","Сенсорный экран"},{"On-Screen Controls","Экранное управление"},
+    {"While Touching","При касании"},{"Always","Всегда"},{"Never","Никогда"},
+    {"Controls Opacity","Прозрачность кнопок"},{"Restore Default Controls","Восстановить управление по умолчанию"},
+    {"Controls reset","Управление сброшено"},{"No cheats available.","Читы недоступны."},
+    {"Disable All Cheats","Отключить все читы"},{"Level select is not available.","Выбор уровня недоступен."},
+    {"Character","Персонаж"},{"Players","Игроки"},{"1 Player","1 игрок"},{"Co-op","Вдвоём"},
+    {"Mario","Марио"},{"Luigi","Луиджи"},{"Toad","Тоад"},{"Peach","Пич"},
+    {"Music Player","Музыкальный плеер"},{"Collection","Сборник"},{"After a Track","После композиции"},
+    {"Stop","Стоп"},{"Repeat","Повтор"},{"Play Next","Следующая"},
+    {"Original","Оригинал"},{"Tracks","Композиции"},{"♫ Playing","♫ Воспроизведение"},
+    {"Sound Bank","Группа звуков"},{"Music","Музыка"},{"Sound Effect A","Звуковой эффект A"},
+    {"Sound Effect B","Звуковой эффект B"},{"Sound Effect C","Звуковой эффект C"},
+    {"Classic sound test","Классический тест звука"},{"Nothing playing","Ничего не воспроизводится"},
+    {"Achievements count from your next Reset Game","Учёт достижений начнётся после перезапуска игры"},
+    {"Export to CSV","Экспортировать в CSV"},{"Credits","Авторы"},
+    {"Xbox 360 port","Порт для Xbox 360"},{"Built with","Использованные технологии"},
+    {"PC port by Darhkfox","Версия для ПК: Darhkfox"},{"Find me over at","Мои страницы"},
+    {"Visit it on a phone or a computer.","Откройте страницу на телефоне или компьютере."},
+    {"Super Mario All-Stars is © Nintendo.","Super Mario All-Stars — © Nintendo."},
+    {"This port contains no game data: it runs from your own ROM.","Порт не содержит игровых данных: для запуска нужна ваша ROM."},
+    {"Across the collection","Во всех играх сборника"},
+    {"Rescue princesses, defeat the bosses, find secrets and pull off tricky moves.","Спасайте принцесс, побеждайте боссов, находите секреты и выполняйте сложные приёмы."},
+    {"To keep them fair, while achievements are on","Для честной игры при включённых достижениях"},
+    {"Cheats, Level Select, Fast Forward and Rewind are switched off.","Читы, выбор уровня, ускорение и перемотка отключены."},
+    {"Save states still work. Turn achievements off any time in Options.","Сохранения состояний работают. Достижения можно отключить в настройках."},
+    {"Play with achievements","Играть с достижениями"},
+    {"Each one pops up as you earn it; the menu's Achievements page lists them all.","Уведомления появляются при получении; полный список находится в разделе «Достижения»."},
+    {"Turn achievements off","Отключить достижения"},
+    {"Secret: ","Секрет: "},{"Paused","Пауза"},{"Resume","Продолжить"},
+    {"Super Mario Bros.","Super Mario Bros."},{"The Lost Levels","Потерянные уровни"},
+    {"Super Mario Bros. 2","Super Mario Bros. 2"},{"Super Mario Bros. 3","Super Mario Bros. 3"},
+    {"Starring Mario & Luigi","В главных ролях Марио и Луиджи"},
+    {"For Super Players","Для опытных игроков"},
+    {"Starring Mario, Luigi, Toad & Peach","В главных ролях Марио, Луиджи, Тоад и Пич"},
+    {"Four Super Mario classics on one cartridge","Четыре классические игры о Марио в одном сборнике"},
+    {"Starting…","Запуск…"},{"Starting...","Запуск…"},{"Super Nintendo classics","Классика Super Nintendo"},
+    {"Xbox 360 Edition","Издание для Xbox 360"},{"PC Edition","Издание для ПК"},
+    {"Android Edition","Издание для Android"},{"Loading","Загрузка"},
+    {"ROM not found - see the game cards","ROM не найдена — проверьте карточки игр"},
+    {"Super Mario All-Stars ROM found","ROM Super Mario All-Stars найдена"},
+    {"Press Back for the menu","Нажмите Back, чтобы открыть меню"},
+    {"Hold Back for the menu","Удерживайте Back, чтобы открыть меню"},
+    {"Screenshot saved","Снимок экрана сохранён"},{"Screenshot failed","Не удалось сделать снимок экрана"},
+    {"Controls reset","Управление сброшено"},{"State ","Состояние "},{"Slot ","Слот "},
+    {"World ","Мир "},{"Track ","Композиция "},{"Player ","Игрок "},{"File ","Файл "},
+    {" of "," из "},{" unlocked"," открыто"},{" is empty"," пуст"},{" is not compatible"," несовместимо"},
+    {" is available"," доступно"},{"Checking for updates...","Проверка обновлений..."},
+    {"Could not save game progress (is the disk full?)","Не удалось сохранить прогресс игры (диск заполнен?)"},
+    {"Could not save state ","Не удалось сохранить состояние "},
+    {"This state was saved while achievements weren't counting: they count again after ","Это состояние сохранено при отключённых достижениях; их учёт возобновится после "},
+    {"This state was saved while achievements weren't counting","Это состояние сохранено при отключённых достижениях"},
+    {"Fast forward and rewind are off while achievements are on (Options > Achievements)","Ускорение и перемотка отключены при включённых достижениях (Настройки > Достижения)"},
+    {"Achievements count from your next Reset Game","Достижения будут учитываться после следующего перезапуска игры"},
+    {"Reset Picture Settings","Сбросить настройки изображения"}
+  };
+  auto found = kRu.find(value);
+  if (found != kRu.end()) return found->second;
+  std::string out = value;
+  const std::pair<const char*, const char*> replacements[] = {
+    {"Slot ", "Слот "}, {"World ", "Мир "}, {"Track ", "Композиция "},
+    {"Player ", "Игрок "}, {"File ", "Файл "}, {" of ", " из "},
+    {" unlocked", " открыто"}, {"Checking...", "Проверка..."}
+  };
+  for (const auto& p : replacements) {
+    size_t at = 0;
+    while ((at = out.find(p.first, at)) != std::string::npos) {
+      out.replace(at, std::strlen(p.first), p.second);
+      at += std::strlen(p.second);
+    }
+  }
+  return out;
+}
+}  // namespace
+#endif
+
 // The palette (as in the Mickey & Donald Collection's menus).
 ColorF rgb(uint32_t c, float a = 1.0f) {
   return colorF(((c >> 16) & 0xff) / 255.0f, ((c >> 8) & 0xff) / 255.0f, (c & 0xff) / 255.0f, a);
@@ -80,6 +217,14 @@ const uint32_t kPanel = 0x12151C, kCrumb = 0x8A93A6, kSub = 0xB7BFCE, kText = 0x
                kValue = 0xA9B3C6, kOff = 0x3A404E, kKnob = 0xF4F6FA, kHint = 0xC9D0DC, kKeys = 0x7C8598,
                kGold = 0xF2C14E;
 constexpr float kLine = 1.33f;  // Segoe UI line height per pixel of font size
+
+// Retro's built-in 5x7 pixel font is ASCII-only. Draw Cyrillic strings using
+// the bundled scalable font atlas instead of substituting every glyph with '?'.
+bool hasCyrillic(const std::wstring& s) {
+  for (wchar_t c : s)
+    if (c >= 0x0400 && c <= 0x045F) return true;
+  return false;
+}
 
 // Each style's colours (the panel and what's on it).
 struct Look {
@@ -216,7 +361,7 @@ void Menu::displayText(const std::wstring& s, RectF r, float size, ColorF fill, 
 
 float Menu::displayMeasure(const std::wstring& s, float size) {
   if (!cv_ || s.empty()) return 0.0f;
-  return style == kRetro ? pixelMeasure(s, size) : cv_->measureTitle(s, size);
+  return style == kRetro && !hasCyrillic(s) ? pixelMeasure(s, size) : cv_->measureTitle(s, size);
 }
 
 void Menu::drawBricks(RectF r, ColorF brick, ColorF mortar, float bh, float a) {
@@ -278,7 +423,7 @@ void Menu::text(const std::wstring& s, RectF r, float size, bool bold, ColorF c,
 void Menu::text(const std::wstring& s, RectF r, float size, int weight, ColorF c,
                 TextAlign align, ParaAlign palign) {
   if (!cv_) return;
-  if (style == kRetro) pixelText(s, r, size * 0.78f, c, align, palign);  // (pixels read larger: a little smaller)
+  if (style == kRetro && !hasCyrillic(s)) pixelText(s, r, size * 0.78f, c, align, palign);  // (pixels read larger: a little smaller)\n  else cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
   else cv_->text(s, r, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight, c, align, palign);
 }
 
@@ -288,7 +433,7 @@ float Menu::measure(const std::wstring& s, float size, bool bold) {
 
 float Menu::measure(const std::wstring& s, float size, int weight) {
   if (!cv_ || s.empty()) return 0.0f;
-  if (style == kRetro) return pixelMeasure(s, size * 0.78f);
+  if (style == kRetro && !hasCyrillic(s)) return pixelMeasure(s, size * 0.78f);
   return cv_->measure(s, size, style == kStorybook && weight < kWeightSemiBold ? kWeightSemiBold : weight);
 }
 
