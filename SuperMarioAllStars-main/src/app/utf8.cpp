@@ -597,12 +597,13 @@ std::string translateUi(const std::string& source) {
 }
 }  // namespace
 
+std::string translateUiUtf8(const std::string& s) { return translateUi(s); }
+
 std::wstring widenUtf8(const std::string& s) {
-  const std::string translated = translateUi(s);
   std::wstring w;
-  w.reserve(translated.size());
-  for (size_t i = 0; i < translated.size();) {
-    uint8_t c = (uint8_t)translated[i];
+  w.reserve(s.size());
+  for (size_t i = 0; i < s.size();) {
+    uint8_t c = (uint8_t)s[i];
     uint32_t cp;
     int n;
     if (c < 0x80) cp = c, n = 1;
@@ -610,11 +611,11 @@ std::wstring widenUtf8(const std::string& s) {
     else if ((c & 0xf0) == 0xe0) cp = c & 0x0f, n = 3;
     else if ((c & 0xf8) == 0xf0) cp = c & 0x07, n = 4;
     else cp = 0xfffd, n = 1;
-    if (i + n > translated.size()) {
+    if (i + n > s.size()) {
       cp = 0xfffd;
-      n = (int)(translated.size() - i);
+      n = (int)(s.size() - i);
     } else {
-      for (int k = 1; k < n; k++) cp = cp << 6 | ((uint8_t)translated[i + k] & 0x3f);
+      for (int k = 1; k < n; k++) cp = cp << 6 | ((uint8_t)s[i + k] & 0x3f);
     }
     i += n;
     if (sizeof(wchar_t) == 2 && cp >= 0x10000) {
