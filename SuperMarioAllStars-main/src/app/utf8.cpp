@@ -618,6 +618,12 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Press Enter / A to change.","Нажмите Enter / A, чтобы изменить назначение."},
     {"Which game's levels are listed.","Выберите, уровни какой игры отображать."},
     {"Who plays the level (chosen for you on the character select).","Кто проходит уровень (персонаж выбирается на экране выбора героя)."},
+    {"Couldn't reach GitHub to check for updates","Не удалось связаться с GitHub для проверки обновлений."},
+    {"Super Mario All-Stars PC Port, on the Xbox 360","ПК-версия Super Mario All-Stars для Xbox 360"},
+    {"Super Mario All-Stars PC Port","ПК-версия Super Mario All-Stars"},
+    {"PC port by Darhkfox","ПК-версия: Darhkfox"},
+    {"Classic sound test","Классический тест звука"},
+    {"This state was saved while achievements weren't counting: they count again after Reset Game","Это состояние было сохранено, когда достижения не засчитывались. Их учёт возобновится после перезапуска игры."},
     {"One player, or Mario and Luigi at once (Luigi on controller 2), as the title screen's CO-OP GAME.","Один игрок или Марио и Луиджи одновременно (Луиджи на геймпаде 2), как в режиме CO-OP GAME на заставке."}
 };
   return table;
@@ -653,6 +659,11 @@ std::string translateUi(const std::string& source) {
       source.compare(source.size() - lostSuffix.size(), lostSuffix.size(), lostSuffix) == 0)
     return "Прогресс в " + source.substr(progressPrefix.size(), source.size() - progressPrefix.size() - lostSuffix.size()) +
            " будет потерян.";
+  const std::string achievementStatePrefix =
+      "This state was saved while achievements weren't counting: they count again after ";
+  if (source.rfind(achievementStatePrefix, 0) == 0)
+    return "Это состояние было сохранено, когда достижения не засчитывались. Их учёт возобновится после " +
+           translateUi(source.substr(achievementStatePrefix.size()));
   const std::string versionPrefix = "Version ";
   const std::string versionMiddle = " is available - select the badge, or Options > Get Version ";
   if (source.rfind(versionPrefix, 0) == 0) {
@@ -662,6 +673,18 @@ std::string translateUi(const std::string& source) {
       const std::string latest = source.substr(p + versionMiddle.size());
       return "Доступна версия " + v + " — выберите значок или Настройки > Загрузить версию " + latest;
     }
+  }
+  const std::string playerPrefix = "Player ";
+  if (source.rfind(playerPrefix, 0) == 0) {
+    std::string player = source.substr(playerPrefix.size());
+    const std::string joypad = " Joypad";
+    const std::string keyboard = " Keyboard";
+    if (player.size() >= joypad.size() &&
+        player.compare(player.size() - joypad.size(), joypad.size(), joypad) == 0)
+      return "Игрок " + player.substr(0, player.size() - joypad.size()) + " — геймпад";
+    if (player.size() >= keyboard.size() &&
+        player.compare(player.size() - keyboard.size(), keyboard.size(), keyboard) == 0)
+      return "Игрок " + player.substr(0, player.size() - keyboard.size()) + " — клавиатура";
   }
   // Dynamic display-rate notes retain their numeric values.
   if (source.rfind("needs 120 Hz (now ", 0) == 0)
@@ -684,6 +707,7 @@ std::string translateUi(const std::string& source) {
   replaceAll("Empty", "Пусто");
   replaceAll(" download page in your browser", " — страница загрузки в браузере");
   replaceAll(" in your browser", " в браузере");
+  replaceAll(" as ", " за ");
   replaceAll(" in co-op", " в кооперативе");
   replaceAll(" to run the game at 4x speed (sound off).", " для ускорения игры в 4 раза (звук выключен).");
   replaceAll(" to step back through the last minute of play. Saved game progress is never undone.",
@@ -699,17 +723,16 @@ std::string translateUi(const std::string& source) {
   replaceAll(" in-between", " промежуточных кадров");
   if (adjusted.size() > 3 && adjusted.compare(adjusted.size() - 3, 3, " Hz") == 0)
     adjusted.replace(adjusted.size() - 3, 3, " Гц");
-  if (adjusted != source) return adjusted;
   const std::string availableSuffix = " available";
-  if (source.size() > availableSuffix.size() && source[0] == 'v' &&
-      source.compare(source.size() - availableSuffix.size(), availableSuffix.size(), availableSuffix) == 0)
-    return "Доступна версия " + source.substr(1, source.size() - 1 - availableSuffix.size());
+  if (adjusted.size() > availableSuffix.size() && adjusted[0] == 'v' &&
+      adjusted.compare(adjusted.size() - availableSuffix.size(), availableSuffix.size(), availableSuffix) == 0)
+    return "Доступна версия " + adjusted.substr(1, adjusted.size() - 1 - availableSuffix.size());
   static const std::pair<const char*, const char*> prefixes[] = {
     {"Choose Cover: ", "Выбрать обложку: "}, {"Get Version ", "Загрузить версию "},
     {"Version ", "Версия "}, {"Update available: v", "Доступно обновление: v"},
     {"Slot ", "Слот "}, {"State ", "Слот "}, {"File ", "Файл "}, {"Track ", "Трек "},
     {"Player ", "Игрок "}, {"World ", "Мир "}, {"Pad ", "Геймпад "},
-    {"Progress ", "Прогресс "}, {"Exported to ", "Экспортировано в "}, {"Secret: ", "Секрет: "},
+    {"Progress ", "Прогресс "}, {"Exported to ", "Экспортировано в "}, {"Export failed: ", "Не удалось экспортировать: "}, {"Secret: ", "Секрет: "},
     {"Menu button", "Кнопка Menu"}, {"Joypad", "Геймпад"}, {"Keyboard", "Клавиатура"},
     {"Saves the game picture (without the menu) to the screenshots folder (", "Сохраняет снимок игры (без меню) в папку скриншотов ("},
     {"Press a button for ", "Нажмите кнопку для "},
@@ -719,10 +742,10 @@ std::string translateUi(const std::string& source) {
   };
   for (const auto& p : prefixes) {
     const std::string prefix(p.first);
-    if (source.compare(0, prefix.size(), prefix) == 0)
-      return std::string(p.second) + source.substr(prefix.size());
+    if (adjusted.compare(0, prefix.size(), prefix) == 0)
+      return std::string(p.second) + adjusted.substr(prefix.size());
   }
-  return source;
+  return adjusted;
 }
 }  // namespace
 

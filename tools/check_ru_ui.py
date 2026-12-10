@@ -105,6 +105,19 @@ if "namedTrack ? Menu::widen(title) : Menu::widenUi(title)" not in music:
     fail("music player does not preserve user soundtrack names")
 if "♫ Воспроизводится" not in music:
     fail("music player playback status is not translated")
+for required in (
+    "Couldn't reach GitHub to check for updates",
+    "Super Mario All-Stars PC Port, on the Xbox 360",
+    "Super Mario All-Stars PC Port",
+    "PC port by Darhkfox",
+    "Classic sound test",
+):
+    if required not in translated:
+        fail("missing Russian UI string: " + required)
+if "source.rfind(playerPrefix, 0) == 0" not in utf8:
+    fail("dynamic player binding titles are not translated")
+if "source.rfind(achievementStatePrefix, 0) == 0" not in utf8:
+    fail("saved-state achievement warning is not translated")
 
 # The Retro style uses scalable Cyrillic glyphs, rather than substituting '?'.
 if "bool hasCyrillic(const std::wstring& s)" not in menu:
