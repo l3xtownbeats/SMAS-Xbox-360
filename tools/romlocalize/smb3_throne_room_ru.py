@@ -1,7 +1,7 @@
 """Build a narrowly scoped SMB3 Russian text prototype.
 
 Run with: python3 tools/romlocalize/smb3_throne_room_ru.py <base-rom>
-This is NOT the complete SMAS Russian translation. It patches two 16x8 SMB3
+This is NOT the complete SMAS Russian translation. It patches five SMB3
 message blocks and adds the 33 uppercase Cyrillic glyphs to blank 2bpp tiles.
 """
 
@@ -19,8 +19,13 @@ BASE_SHA256 = "a9e3e57d591e995e8e0dd228b619b6aed42205eaf55316fa8ff33f236b3a32b3"
 # LoROM offsets verified against Maseya/SMAS-Disassembly:
 # $21:F185 -> 0x10F185; $21:FAD9 -> 0x10FAD9 (128 bytes each)
 # $38:8000 -> 0x1C0000 (SMB3_GFX_Layer3_Letters, 0x1000 bytes)
-TEXT_OFFSETS = (0x10F185, 0x10FAD9)
-TEXT_SIZE = 128
+TEXT_OFFSETS = (0x10F185, 0x10FAD9, 0x10BE1C, 0x10BE62, 0x10BEA8)
+TEXT_SIZES = (128, 128, 70, 70, 70)
+TOAD_SOURCE_SHA256 = (
+    "7133e480a90c1b203e4bd948b6aac6b41bcc3b6cb3532685989d77ce4ec9e2cf",
+    "e4afb911c47e9f1e93d1026618c9d80245690ffe170d3e0232f5c79000271188",
+    "fb5ce96b29e6accb8a9d99ca45cfb775f4cf4f2f4528ec4fed308c8e88b398dc",
+)
 FONT_BANK_OFFSET = 0x1C0000
 FIRST_GLYPH_TILE = 0x14
 LAST_GLYPH_TILE = 0x34
@@ -104,6 +109,18 @@ TEXT_BLOCKS = (
         "ОБРАТНО.",
         "        ",
     ),
+    (
+        "ВЫБЕРИ", "КОРОБКУ.", "ЕЕ", "СОДЕРЖИ",
+        "МОЕ", "ПОМОЖЕТ", "ТЕБЕ", "В ПУТИ.", "",
+    ),
+    (
+        "ОДИН", "СВИСТОК,", "И ТЫ", "ПОПАДЕШЬ",
+        "В", "ДАЛЕКУЮ", "СТРАНУ!", "", "",
+    ),
+    (
+        "ПРИВЕТ!", "ТЫ НАШЕЛ", "МОЙ", "МАГАЗИН",
+        "СТРАННЫХ", "И ДИВНЫХ", "ВЕЩЕЙ!", "", "",
+    ),
 )
 
 PUNCTUATION = {
@@ -151,18 +168,25 @@ def make_font_data() -> bytes:
     return b"".join(encode_tile(GLYPHS[ch]) for ch in ALPHABET)
 
 
-def make_text_data(lines: tuple[str, ...]) -> bytes:
-    if len(lines) != 16 or any(len(line) != 8 for line in lines):
-        raise ValueError("Text must remain exactly 16 rows by 8 columns.")
+def make_text_data(lines: tuple[str, ...], expected_size: int) -> bytes:
+    row_count = (expected_size + 7) // 8
+    last_width = expected_size - (row_count - 1) * 8
+    if len(lines) != row_count:
+        raise ValueError(f"Expected {row_count} text rows, got {len(lines)}.")
     char_to_code = {ch: FIRST_GLYPH_TILE + i for i, ch in enumerate(ALPHABET)}
     char_to_code.update(PUNCTUATION)
-    try:
-        data = bytes(char_to_code[ch] for line in lines for ch in line)
-    except KeyError as exc:
-        raise ValueError(f"Text contains an unmapped character: {exc.args[0]!r}") from exc
-    if len(data) != TEXT_SIZE:
+    data = bytearray()
+    for row_index, line in enumerate(lines):
+        width = 8 if row_index < row_count - 1 else last_width
+        if len(line) > width:
+            raise ValueError(f"Text row {row_index + 1} exceeds its {width}-tile width.")
+        try:
+            data.extend(char_to_code[ch] for ch in line.ljust(width))
+        except KeyError as exc:
+            raise ValueError(f"Text contains an unmapped character: {exc.args[0]!r}") from exc
+    if len(data) != expected_size:
         raise ValueError("Encoded message has an unexpected length.")
-    return data
+    return bytes(data)
 
 
 def ips_record(offset: int, payload: bytes) -> bytes:
@@ -209,15 +233,19 @@ def build(base_path: Path, out_rom: Path, out_ips: Path) -> None:
         )
 
     expected_originals = (ORIGINAL_THANKS_HEX, ORIGINAL_KING_HEX)
-    for offset, expected in zip(TEXT_OFFSETS, expected_originals):
-        if base[offset:offset + TEXT_SIZE].hex() != expected:
+    for offset, size, expected in zip(TEXT_OFFSETS[:2], TEXT_SIZES[:2], expected_originals):
+        if base[offset:offset + size].hex() != expected:
             raise ValueError(f"The original SMB3 message at 0x{offset:06X} does not match.")
+    for offset, size, expected_sha in zip(TEXT_OFFSETS[2:], TEXT_SIZES[2:], TOAD_SOURCE_SHA256):
+        original = base[offset:offset + size]
+        if len(original) != size or sha256(original) != expected_sha:
+            raise ValueError(f"The original SMB3 Toad House message at 0x{offset:06X} does not match.")
     blank_tiles = base[FONT_OFFSET:FONT_OFFSET + len(ALPHABET) * 16]
     if blank_tiles != bytes(len(ALPHABET) * 16):
         raise ValueError("Candidate Cyrillic tile slots are not blank in this ROM.")
 
     font_data = make_font_data()
-    text_data = [make_text_data(lines) for lines in TEXT_BLOCKS]
+    text_data = [make_text_data(lines, size) for lines, size in zip(TEXT_BLOCKS, TEXT_SIZES)]
     if len(font_data) != len(ALPHABET) * 16 or len(text_data) != len(TEXT_OFFSETS):
         raise ValueError("Unexpected font or text payload length.")
 
@@ -249,7 +277,7 @@ def build(base_path: Path, out_rom: Path, out_ips: Path) -> None:
         print(f"Text data: 0x{offset:06X} (+0x{len(payload):X})")
     print(f"Output ROM: {out_rom}")
     print(f"Output IPS: {out_ips}")
-    print("NOTICE: two SMB3 messages only; this is not a complete localization.")
+    print("NOTICE: five SMB3 message blocks only; this is not a complete localization.")
 
 
 def main() -> int:
