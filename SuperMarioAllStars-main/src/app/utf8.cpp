@@ -296,7 +296,7 @@ const std::unordered_map<std::string, std::string>& ruUi() {
     {"Saving game progress failed","Не удалось сохранить игровой прогресс"},
     {"Could not save game progress (is the disk full?)","Не удалось сохранить игровой прогресс (диск заполнен?)"},
     {"Open Patreon in your browser","Открыта страница Patreon в браузере"},
-    {"Visit it on a phone or a computer.","Откройте ссылку на телефоне или компьютере."}
+    {"Visit it on a phone or a computer.","Откройте ссылку на телефоне или компьютере."},
     {"Wrong Castle","Ложный замок"},
     {"Defeat the false Bowser at the end of World 1.","Победите поддельного Боузера в конце мира 1."},
     {"Castle Crasher","Покоритель замков"},
