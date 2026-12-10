@@ -599,7 +599,7 @@ std::string translateUi(const std::string& source) {
 
 std::string translateUiUtf8(const std::string& s) { return translateUi(s); }
 
-std::wstring widenUtf8(const std::string& s) {
+static std::wstring decodeUtf8(const std::string& s) {
   std::wstring w;
   w.reserve(s.size());
   for (size_t i = 0; i < s.size();) {
@@ -628,6 +628,10 @@ std::wstring widenUtf8(const std::string& s) {
   }
   return w;
 }
+
+std::wstring widenUtf8(const std::string& s) { return decodeUtf8(s); }
+
+std::wstring widenUiUtf8(const std::string& s) { return decodeUtf8(translateUi(s)); }
 
 std::string narrowUtf8(const std::wstring& w) {
   std::string s;
