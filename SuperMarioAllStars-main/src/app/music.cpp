@@ -381,7 +381,9 @@ void MusicPlayer::drawVisualizer(Menu& menu, Canvas* cv, RectF r, bool large) {
     title = tracks(curBank_)[curTrack_].name;
   else if (playing_ && curId_)
     title = "Track " + std::to_string(curId_);
-  menu.text(Menu::widenUi(title), rectF(r.left + pad, y, r.right - pad, y + 40 * s), 28 * s, true,
+  const bool namedTrack = playing_ && curTrack_ >= 0 && curTrack_ < (int)tracks(curBank_).size();
+  const std::wstring shownTitle = namedTrack ? Menu::widen(title) : Menu::widenUi(title);
+  menu.text(shownTitle, rectF(r.left + pad, y, r.right - pad, y + 40 * s), 28 * s, true,
             colorF(1, 1, 1));
   y += 40 * s;
   const std::string from = playing_ && msuOn_ ? "  \xE2\x80\xA2  " + msuName_ : std::string();
