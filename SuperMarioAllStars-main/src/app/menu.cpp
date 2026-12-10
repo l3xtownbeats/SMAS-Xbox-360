@@ -502,7 +502,7 @@ void Menu::drawToasts(int w, int h, float s) {
   for (size_t i = 0; i < toasts_.size(); i++) {
     const Toast& t = toasts_[bottom ? toasts_.size() - 1 - i : i];  // newest nearest the edge
     float a = std::min(1.0f, t.time * 3.0f) * std::min(1.0f, (t.total - t.time) * 6.0f + 0.2f);
-    std::wstring ws = widen(t.text);
+    std::wstring ws = widenUi(t.text);
     float tw = std::min(measure(ws, size, false), w * 0.8f);
     float bw = tw + h * 0.05f;
     RectF r = bottom ? rectF((w - bw) * 0.5f, y, (w + bw) * 0.5f, y + th)
@@ -527,7 +527,7 @@ void Menu::drawBanner(int w, int h, float s) {
   const float kIn = 0.35f, kStay = 4.0f;
   float a = b.t < kIn ? b.t / kIn : b.t > kIn + kStay ? std::max(0.0f, 1.0f - (b.t - kIn - kStay) / 0.5f) : 1.0f;
   float slide = b.t < kIn ? 1.0f - (1.0f - a) * (1.0f - a) : 1.0f;
-  const std::wstring head = L"Достижение получено", name = widen(b.name), desc = widen(b.desc);
+  const std::wstring head = L"Достижение получено", name = widenUi(b.name), desc = widenUi(b.desc);
   float ss = 19 * s, sb = 26 * s;
   float ls = ss * kLine, lb = sb * kLine, pad = ls * 0.55f;
   float textH = ls + lb + (desc.empty() ? 0.0f : ls);
@@ -583,7 +583,7 @@ void Menu::drawOsd(int w, int h, const std::string& fps, const std::string& stat
   float s = std::max(h / 1080.0f, 0.55f);
   auto card = [&](RectF r, const std::string& t, ColorF c) {
     roundRect(r, (r.bottom - r.top) * 0.3f, rgb(0x181C26, 0.85f));
-    text(widen(t), r, 20 * s, true, c, kAlignCenter);
+    text(widenUi(t), r, 20 * s, true, c, kAlignCenter);
   };
   if (!status.empty()) card(rectF(16 * s, 16 * s, 236 * s, 52 * s), status, rgb(0xFFD866));
   if (!fps.empty()) card(rectF(w - 196 * s, 16 * s, w - 16 * s, 52 * s), fps, rgb(0x9BE59B));
@@ -654,12 +654,12 @@ void Menu::draw(int w, int h, float anim) {
   }
   if (stack_.size() > 1) {  // breadcrumb: the pages this one was opened from
     std::wstring crumb;
-    for (size_t i = 0; i + 1 < stack_.size(); i++) crumb += widen(stack_[i]->title) + L"  »  ";
+    for (size_t i = 0; i + 1 < stack_.size(); i++) crumb += widenUi(stack_[i]->title) + L"  »  ";
     text(crumb, rectF(tx, y, panel.right - pad, y + lhSmall), fit(crumb, sizeSmall, false, inner), false,
          rgb(themed ? 0xE8ECF4 : L.crumb, a));
     y += lhSmall;
   }
-  std::wstring title = widen(p->title);
+  std::wstring title = widenUi(p->title);
   float titleRoom = inner;
   closeHit_ = RectF{};
   if (touchUi) {
@@ -694,7 +694,7 @@ void Menu::draw(int w, int h, float anim) {
   y += lhTitle;
   if (themed) y = std::max(y, headTop);
   if (!p->subtitle.empty()) {
-    std::wstring sub = widen(p->subtitle);
+    std::wstring sub = widenUi(p->subtitle);
     text(sub, rectF(tx, y - lhSmall * 0.15f, panel.right - pad, y + lhSmall * 0.85f),
          fit(sub, sizeSmall, false, inner), false, rgb(L.sub, a));
     y += lhSmall;
@@ -745,9 +745,9 @@ void Menu::draw(int w, int h, float anim) {
     if (it.kind == MenuItem::Separator) {
       if (!it.label.empty()) {
         const RectF hr = rectF(tx, ry + row - lhSmall * 1.25f, vx, ry + row - lhSmall * 0.05f);
-        if (story) displayText(widen(it.label), hr, sizeSmall * 1.25f, withA(accent_, a), rgb(0, 0), 0.0f);
-        else if (retro) text(widen(it.label), hr, sizeSmall, true, rgb(kRetroGold, a));
-        else text(widen(it.label), hr, sizeSmall, true, withA(accent_, 0.9f * a));
+        if (story) displayText(widenUi(it.label), hr, sizeSmall * 1.25f, withA(accent_, a), rgb(0, 0), 0.0f);
+        else if (retro) text(widenUi(it.label), hr, sizeSmall, true, rgb(kRetroGold, a));
+        else text(widenUi(it.label), hr, sizeSmall, true, withA(accent_, 0.9f * a));
       }
       continue;
     }
@@ -786,7 +786,7 @@ void Menu::draw(int w, int h, float anim) {
     ColorF vcol = rgb(!en ? L.dim : sel ? L.rowSel : L.value, a);
     const float lx = tx + (sel ? std::max(cursor, story || retro || themed ? 0.0f : pad * 0.35f) : retro ? sizeBody * 0.81f : 0);
     const RectF rr = rectF(lx, ry, vx, ry + row);
-    std::wstring label = widen(it.label);
+    std::wstring label = widenUi(it.label);
     // the value on the right, and what the label may use
     std::wstring val;
     float valRoom = 0;  // space the value's control takes
@@ -816,7 +816,7 @@ void Menu::draw(int w, int h, float anim) {
         }
         valRoom = sw + sh * 0.7f;
         if (it.valueText) {  // a note beside the switch (what the setting needs, ...)
-          std::wstring note = widen(it.valueText());
+          std::wstring note = widenUi(it.valueText());
           float right = vx - sw - sh * 0.7f, left = lx + measure(label, sizeBody, sel) + sh;
           float room = std::max(0.0f, right - left);
           float w0 = measure(note, sizeBody, false);
@@ -832,7 +832,7 @@ void Menu::draw(int w, int h, float anim) {
         else if (it.get && it.options) {
           auto o = it.options();
           int v = it.get();
-          val = widen((v >= 0 && v < (int)o.size()) ? o[v] : "?");
+          val = widenUi((v >= 0 && v < (int)o.size()) ? o[v] : "?");
         }
         if (sel) val = L"◀  " + val + L"  ▶";
         break;
@@ -913,8 +913,8 @@ void Menu::draw(int w, int h, float anim) {
   else if (!retro)
     cv_->fillRect(rectF(tx, fy, panel.right - pad, fy + std::max(1.0f, H / 720.0f)), colorF(1, 1, 1, 0.19f * a));
   std::wstring help;
-  if (capturing) help = widen(captureText);
-  else if (n > 0 && p->sel < n && selectable(p->items[p->sel])) help = widen(p->items[p->sel].help);
+  if (capturing) help = widenUi(captureText);
+  else if (n > 0 && p->sel < n && selectable(p->items[p->sel])) help = widenUi(p->items[p->sel].help);
   if (!help.empty()) {
     // words onto lines no wider than the panel; a fourth line's worth goes on the third, shrunk to fit
     std::vector<std::wstring> lines(1);
