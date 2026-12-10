@@ -30,7 +30,7 @@ jobs:
       - name: Build patched PowerPC Xbox 360 toolchain
         run: |
           cd xsdk-main
-          PREFIX="$GITHUB_WORKSPACE/xsdk-gcc" WORK="$GITHUB_WORKSPACE/xsdk-gcc-work" JOBS="$(nproc)" tools/toolchain/build.sh
+          PREFIX="$GITHUB_WORKSPACE/xsdk-gcc" WORK="$GITHUB_WORKSPACE/xsdk-gcc-work" JOBS="$(nproc)" bash tools/toolchain/build.sh
 
       - name: Build xsdk runtime and shader compiler
         run: |
