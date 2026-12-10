@@ -65,7 +65,8 @@ MenuItem MenuItem::separator(std::string l) {
   return m;
 }
 
-std::wstring Menu::widen(const std::string& s) { return widenUiUtf8(s); }
+std::wstring Menu::widen(const std::string& s) { return widenUtf8(s); }
+std::wstring Menu::widenUi(const std::string& s) { return widenUiUtf8(s); }
 
 namespace {
 // The palette (as in the Mickey & Donald Collection's menus).

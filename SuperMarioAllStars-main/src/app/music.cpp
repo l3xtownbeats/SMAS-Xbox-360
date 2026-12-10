@@ -391,7 +391,7 @@ void MusicPlayer::drawVisualizer(Menu& menu, Canvas* cv, RectF r, bool large) {
   char tbuf[32];
   int secs = (int)playTime_;
   snprintf(tbuf, sizeof tbuf, "%d:%02d", secs / 60, secs % 60);
-  menu.text(Menu::widen(playing_ ? tbuf : "--:--"), rectF(r.left + pad, y, r.right - pad, y + 26 * s), 18 * s,
+  menu.text(Menu::widenUi(playing_ ? tbuf : "--:--"), rectF(r.left + pad, y, r.right - pad, y + 26 * s), 18 * s,
             false, colorF(0.55f, 0.9f, 0.6f));
   y += 36 * s;
   // 8 voice level bars

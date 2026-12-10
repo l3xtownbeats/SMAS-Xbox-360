@@ -1182,7 +1182,9 @@ bool XenonCanvas::buildFont(Font& f, float px, bool bold, bool title) {
   for (uint32_t c = 0xA1; c < 0x100; c++)
     if (c != 0xAD) cps.push_back(c);
   // Russian UI text: Cyrillic U+0400-U+045F (including Ё/ё).
-  for (uint32_t c = 0x0400; c <= 0x045F; c++) cps.push_back(c);
+  for (uint32_t c = 0x0410; c <= 0x044F; c++) cps.push_back(c);  // Russian А-Я and а-я
+  cps.push_back(0x0401);  // Ё
+  cps.push_back(0x0451);  // ё
   for (uint32_t c : kExtraCps) cps.push_back(c);
   Face* fc = &face(title ? 0 : bold ? 2 : 1);
   if (!fc->ok && !title) fc = &face(1);
