@@ -15,7 +15,16 @@ public:
   // Push interleaved stereo samples at the SNES rate.
   void push(const int16_t* samples, size_t frames, double inputRate);
   void setVolume(float v) { volume_ = v; }
-  void setLatency(int ms) { latencyMs_ = ms; }
+  void setLatency(int ms) {
+    configuredLatencyMs_ = ms;
+    latencyMs_ = previewBuffering_ && ms < 128 ? 128 : ms;
+  }
+  // The launcher preview can take longer than a game frame to render on Xenon.
+  // Keep a deeper queue only for that preview; the configured game latency is restored afterwards.
+  void setPreviewBuffering(bool active) {
+    previewBuffering_ = active;
+    latencyMs_ = active && configuredLatencyMs_ < 128 ? 128 : configuredLatencyMs_;
+  }
   void flush();
   void setPaused(bool paused);
   int queuedFrames() const;
@@ -35,6 +44,8 @@ private:
   SDL_AudioStream* stream_ = nullptr;
   int rate_ = 48000;
   int latencyMs_ = 64;
+  int configuredLatencyMs_ = 64;
+  bool previewBuffering_ = false;
   int deviceFrames_ = 256;
   int underruns_ = 0, minQueued_ = 1 << 30;
   double pos_ = 0.0;

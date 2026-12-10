@@ -326,6 +326,11 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
     p.snes->ppu.skipRender = !p.ready;
   }
   int want = sound && sel_ < N && prev_[cards_[sel_]].ready ? cards_[sel_] : -1;
+#ifdef SMAS_XENON
+  // The selected preview is a second running SNES console. Give its music a deeper
+  // queue to absorb variable frame time; restore the configured latency on exit.
+  audio.setPreviewBuffering(want >= 0);
+#endif
   if (want != soundCard_) {
     audio.flush();
     soundCard_ = want;

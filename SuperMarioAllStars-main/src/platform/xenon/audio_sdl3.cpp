@@ -10,6 +10,7 @@
 
 bool Audio::init(int latencyMs) {
   shutdown();
+  configuredLatencyMs_ = latencyMs;
   latencyMs_ = latencyMs;
 #ifdef SDL_HINT_AUDIO_XSDK_HARDWARE_THREAD
   // SDL's device thread starts on the hardware thread of the thread that opens the device, at priority +1
