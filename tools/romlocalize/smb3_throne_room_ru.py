@@ -17,10 +17,11 @@ BASE_SIZE = 0x200000
 BASE_SHA256 = "a9e3e57d591e995e8e0dd228b619b6aed42205eaf55316fa8ff33f236b3a32b3"
 
 # LoROM offsets verified against Maseya/SMAS-Disassembly:
-# $21:F185 -> 0x10F185; $21:FAD9 -> 0x10FAD9 (128 bytes each)
+# $21:F185 and $21:FAD9 -> LoROM offsets; each fixed slot is 0x84 (132) bytes.
+# $21:BE1C/BE62/BEA8 -> three adjacent 70-byte Toad House strings.
 # $38:8000 -> 0x1C0000 (SMB3_GFX_Layer3_Letters, 0x1000 bytes)
 TEXT_OFFSETS = (0x10F185, 0x10FAD9, 0x10BE1C, 0x10BE62, 0x10BEA8)
-TEXT_SIZES = (128, 128, 70, 70, 70)
+TEXT_SIZES = (132, 132, 70, 70, 70)
 TOAD_SOURCE_SHA256 = (
     "7133e480a90c1b203e4bd948b6aac6b41bcc3b6cb3532685989d77ce4ec9e2cf",
     "e4afb911c47e9f1e93d1026618c9d80245690ffe170d3e0232f5c79000271188",
@@ -90,6 +91,7 @@ TEXT_BLOCKS = (
         "Ы.      ",
         "        ",
         "        ",
+        "",
     ),
     (
         "ОЙ, ЭТО ",
@@ -108,6 +110,7 @@ TEXT_BLOCKS = (
         "ЕГО     ",
         "ОБРАТНО.",
         "        ",
+        "",
     ),
     (
         "ВЫБЕРИ", "КОРОБКУ.", "ЕЁ", "СОДЕРЖИ",
@@ -137,12 +140,14 @@ ORIGINAL_THANKS_HEX = (
     "b3aefeacb8feaeaba3fefefefeb2a4aba5fea0a6a0a8add7fefefefefefefefe"
     "fefefecda7a0adaafeb8aeb4feb2aefeacb4a2a7d7fefefefec1a4b1a4fea8b2"
     "fea0feaba4b3b3a4b1fefefefefefea5b1aeacfeb3a7a4fec9b1a8ada2a4b2b2"
+    "d7fefefe"
 )
 ORIGINAL_KING_HEX = (
     "fec8a7d8a8b3d6b2feb3a4b1b1a8a1aba4d4fefefefefecda7a4fec4a8ada6fe"
     "a7a0b2fea1a4a4adfefefefefeb3b1a0adb2a5aeb1aca4a3d4fefefefefefefe"
     "fefefec9aba4a0b2a4fea5a8ada3feb3a7a4fefefefefefefec6a0a6a8a2fed0"
     "a0ada3feb2aefeb6a4fea2a0adfefea2a7a0ada6a4fea7a8acfea1a0a2aad7fe"
+    "fefefefe"
 )
 
 def encode_tile(rows: tuple[str, ...]) -> bytes:
