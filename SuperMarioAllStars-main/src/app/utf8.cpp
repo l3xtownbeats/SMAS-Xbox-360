@@ -647,6 +647,12 @@ std::string translateUi(const std::string& source) {
   }
   if (source.rfind("Slot ", 0) == 0 && source.find(" is empty") != std::string::npos)
     return "Слот " + source.substr(5, source.find(" is empty") - 5) + " пуст";
+  const std::string progressPrefix = "Its progress in ";
+  const std::string lostSuffix = " will be lost.";
+  if (source.rfind(progressPrefix, 0) == 0 && source.size() > progressPrefix.size() + lostSuffix.size() &&
+      source.compare(source.size() - lostSuffix.size(), lostSuffix.size(), lostSuffix) == 0)
+    return "Прогресс в " + source.substr(progressPrefix.size(), source.size() - progressPrefix.size() - lostSuffix.size()) +
+           " будет потерян.";
   const std::string versionPrefix = "Version ";
   const std::string versionMiddle = " is available - select the badge, or Options > Get Version ";
   if (source.rfind(versionPrefix, 0) == 0) {
@@ -676,6 +682,18 @@ std::string translateUi(const std::string& source) {
   replaceAll("1 Player", "1 игрок");
   replaceAll("Second Quest", "Второй квест");
   replaceAll("Empty", "Пусто");
+  replaceAll(" download page in your browser", " — страница загрузки в браузере");
+  replaceAll(" in your browser", " в браузере");
+  replaceAll(" in co-op", " в кооперативе");
+  replaceAll(" to run the game at 4x speed (sound off).", " для ускорения игры в 4 раза (звук выключен).");
+  replaceAll(" to step back through the last minute of play. Saved game progress is never undone.",
+             " для перемотки на последнюю минуту игры. Прогресс сохранений при этом не откатывается.");
+  replaceAll(" in game).", " в игре).");
+  replaceAll(" from your next Reset Game", " со следующего перезапуска игры");
+  replaceAll(" left for the All-Stars menu: back to the launcher", " — назад в меню All-Stars: возврат в главное меню");
+  replaceAll(" to earn across ", " для получения в ");
+  replaceAll(" unlocked", " разблокировано");
+
   replaceAll(" Hz, timed to each refresh", " Гц, синхронизация с каждым обновлением");
   replaceAll(" Hz, ", " Гц, ");
   replaceAll(" in-between", " промежуточных кадров");
@@ -691,7 +709,10 @@ std::string translateUi(const std::string& source) {
     {"Version ", "Версия "}, {"Update available: v", "Доступно обновление: v"},
     {"Slot ", "Слот "}, {"State ", "Слот "}, {"File ", "Файл "}, {"Track ", "Трек "},
     {"Player ", "Игрок "}, {"World ", "Мир "}, {"Pad ", "Геймпад "},
-    {"Progress ", "Прогресс "}, {"Press a button for ", "Нажмите кнопку для "},
+    {"Progress ", "Прогресс "}, {"Exported to ", "Экспортировано в "}, {"Secret: ", "Секрет: "},
+    {"Menu button", "Кнопка Menu"}, {"Joypad", "Геймпад"}, {"Keyboard", "Клавиатура"},
+    {"Saves the game picture (without the menu) to the screenshots folder (", "Сохраняет снимок игры (без меню) в папку скриншотов ("},
+    {"Press a button for ", "Нажмите кнопку для "},
     {"Opened the version ", "Открыта страница версии "}, {"Opened ", "Открыта страница "},
     {"Not used: ", "Не используется: "}, {"Playing ", "Воспроизводится "},
     {"Erase File ", "Удалить файл "}, {"Hold ", "Удерживайте "}, {"Start ", "Запустить "}
