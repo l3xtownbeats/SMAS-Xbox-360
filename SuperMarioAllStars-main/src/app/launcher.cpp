@@ -886,8 +886,8 @@ void Launcher::draw(Menu& menu, int w, int h) {
                            : confirmRight_ ? "\xE2\x86\x90\xE2\x86\x92 Choose    Enter / (B) Play    F11 Fullscreen    Esc Quit"
                                            : "\xE2\x86\x90\xE2\x86\x92 Choose    Enter / (A) Play    F11 Fullscreen    Esc Quit";
   if (retro)
-    menu.pixelText(Menu::widen(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall * 0.78f,
-                   argb(0xFFBCBCBC), kAlignCenter, kParaNear);
+    menu.text(Menu::widen(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall, false,
+              argb(0xFFBCBCBC), kAlignCenter, kParaNear);
   else
     text(W * 0.5f, H - lh(fSmall) * 1.6f, keys, fSmall, story, argb(0xFFA3B0CC), 1);
 }
