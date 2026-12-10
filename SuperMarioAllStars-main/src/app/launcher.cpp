@@ -768,7 +768,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
       }
     } else if (pv.snes) {
       text((pr.left + pr.right) * 0.5f, (pr.top + pr.bottom) * 0.5f - lh(fSmall) * 0.5f, "Starting\xE2\x80\xA6", fSmall,
-           false, argb(0xFF5A6070), 1);
+           false, argb(0xFF5A6070), 1, 1.0f, true);
     } else {
       // What is missing, shrunk to fit the preview area.
       const std::string head = "ROM not found";
@@ -783,18 +783,18 @@ void Launcher::draw(Menu& menu, int w, int h) {
                                         "(.sfc or .smc, 2048 KB)."};
 #endif
       float bw = 1.0f;
-      for (const auto& l : lines) bw = std::max(bw, measure(l, fSmall, false));
-      float hs = std::min(1.0f, pw * 0.9f / std::max(1.0f, measure(head, fTitle, true)));
+      for (const auto& l : lines) bw = std::max(bw, measure(l, fSmall, false, true));
+      float hs = std::min(1.0f, pw * 0.9f / std::max(1.0f, measure(head, fTitle, true, true)));
       float bs = std::min(1.0f, pw * 0.9f / bw);
       float th = lh(fTitle, hs) * 1.15f + lh(fSmall, bs) * lines.size();
       const float vs = std::min(1.0f, (pr.bottom - pr.top) * 0.9f / th);
       hs *= vs;
       bs *= vs;
       float y = pr.top + ((pr.bottom - pr.top) - th * vs) * 0.5f;
-      text((pr.left + pr.right) * 0.5f, y, head, fTitle, true, argb(0xFFE06A6A), 1, hs);
+      text((pr.left + pr.right) * 0.5f, y, head, fTitle, true, argb(0xFFE06A6A), 1, hs, true);
       y += lh(fTitle, hs) * 1.15f;
       for (const auto& l : lines) {
-        text((pr.left + pr.right) * 0.5f, y, l, fSmall, false, argb(0xFFB0B8C8), 1, bs);
+        text((pr.left + pr.right) * 0.5f, y, l, fSmall, false, argb(0xFFB0B8C8), 1, bs, true);
         y += lh(fSmall, bs);
       }
     }
@@ -827,7 +827,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
   const auto labelSize = [&](float scale) { return (display ? fBody * 1.12f : retro ? fBody * 0.8f : fBody) * scale; };
   const auto labelW = [&](const char* t, float scale) {
     const std::wstring w = Menu::widenUi(t);
-    return display || retro ? menu.displayMeasure(w, labelSize(scale)) : measure(t, fBody * scale, false);
+    return display || retro ? menu.displayMeasure(w, labelSize(scale)) : measure(t, fBody * scale, false, true);
   };
   float bws[kButtons], total = 0;
   for (int i = 0; i < kButtons; i++) {
@@ -881,7 +881,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
                          kAlignCenter);
       } else {
         text((br.left + br.right) * 0.5f, br.top + (bhh - lh(fBody, bs)) * 0.5f, kButtonNames[i], fBody, false,
-             an > 0.5f ? argb(0xFF10131A) : argb(0xFFD8DDE8), 1, bs);
+             an > 0.5f ? argb(0xFF10131A) : argb(0xFFD8DDE8), 1, bs, true);
       }
     }
     bx += bws[i] + bgap;
@@ -893,7 +893,7 @@ void Launcher::draw(Menu& menu, int w, int h) {
     menu.text(Menu::widenUi(keys), rectF(0, H - lh(fSmall) * 1.6f, W, H - lh(fSmall) * 0.6f), fSmall, false,
               argb(0xFFBCBCBC), kAlignCenter, kParaNear);
   else
-    text(W * 0.5f, H - lh(fSmall) * 1.6f, keys, fSmall, story, argb(0xFFA3B0CC), 1);
+    text(W * 0.5f, H - lh(fSmall) * 1.6f, keys, fSmall, story, argb(0xFFA3B0CC), 1, 1.0f, true);
 }
 
 bool Launcher::overLink(float x, float y) const {
