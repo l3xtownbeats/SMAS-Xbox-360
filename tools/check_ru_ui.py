@@ -44,8 +44,10 @@ if len(keys) != len(set(keys)):
     fail("duplicate source strings in the Russian translation table")
 if any(not target for source, target in pairs):
     fail("empty Russian translation")
-if "const std::string translated = translateUi(s);" not in utf8:
-    fail("UTF-8 conversion no longer routes interface strings through the translation table")
+if "std::wstring widenUiUtf8(const std::string& s) { return widenUtf8(translateUi(s)); }" not in utf8:
+    fail("the UI-only translation entry point is missing")
+if "std::wstring Menu::widen(const std::string& s) { return widenUiUtf8(s); }" not in menu:
+    fail("menu text is not translated at the UI boundary")
 
 # Verify all 33 Russian uppercase letters, including Ё, exist in the 5x7 Retro font.
 alphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
