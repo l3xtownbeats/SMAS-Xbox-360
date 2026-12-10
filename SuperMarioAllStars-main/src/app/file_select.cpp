@@ -253,7 +253,6 @@ void FileSelect::draw(Menu& menu, int w, int h, const std::function<bool(RectF)>
       }
       const std::string label = std::to_string(s) + "   " + (st.used ? st.when : std::string("Empty"));
       menu.text(Menu::widenUi(label), rectF(t.left + pad * 0.3f, t.bottom - lineH, t.right - pad * 0.3f, t.bottom), fSmall, sel ? kWeightBold : kWeightNormal, alpha(sel ? k.rowSel : st.used ? k.text : k.sub, a), kAlignCenter);
-           sel ? k.rowSel : st.used ? k.text : k.sub, kAlignCenter);
     }
   }
   (void)time_;
