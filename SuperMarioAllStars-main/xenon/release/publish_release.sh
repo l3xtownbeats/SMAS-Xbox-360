@@ -25,7 +25,7 @@ if gh release view "v$ver" > /dev/null 2>&1; then echo "el release v$ver ya exis
 sha="$(sha1sum "$xex" | cut -d' ' -f1)"
 body="$(mktemp)"
 { cat "$notes"; printf '\n---\n\n`SuperMarioAllStars.xex` SHA-1: `%s`\n' "$sha"; } > "$body"
-gh release create "v$ver" "$xex" --target "$head" --title "Super Mario All-Stars for Xbox 360 v$ver" \
+gh release create "v$ver" "$xex" --target "$head" --title "Super Mario All-Stars for Xbox 360 (FREEBOOT/RGH) v$ver" \
   --notes-file "$body" $draft
 rm -f "$body"
 gh release view "v$ver" --json url,isDraft,assets --jq '.url, .isDraft, (.assets[].name)'

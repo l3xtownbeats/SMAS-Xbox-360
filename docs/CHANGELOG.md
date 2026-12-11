@@ -117,3 +117,4 @@ Una línea por tarea; el detalle está en `docs/tasks/`.
 - 0048 (2026-12-11) — Launcher y menú general de All-Stars sin música; SFX y música de SMB1, The Lost Levels, SMB2 y SMB3 preservados. Pendiente de compilación y prueba en consola.
 
 - 0049 (2026-12-11) — README rediseñado con presentación visual, ficha técnica, prestaciones, instalación, compilación y limitaciones; banner SVG original en `docs/assets/`.
+- 0050 (2026-12-11) — Название проекта приведено к `Super Mario All-Stars for Xbox 360 (FREEBOOT/RGH)`; обновлены README, SVG-баннер, release notes и заголовок будущего GitHub Release. Имена XEX и Title ID оставлены без изменений.
