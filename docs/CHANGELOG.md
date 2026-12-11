@@ -118,3 +118,4 @@ Una línea por tarea; el detalle está en `docs/tasks/`.
 
 - 0049 (2026-12-11) — README rediseñado con presentación visual, ficha técnica, prestaciones, instalación, compilación y limitaciones; banner SVG original en `docs/assets/`.
 - 0050 (2026-12-11) — Название проекта приведено к `Super Mario All-Stars for Xbox 360 (FREEBOOT/RGH)`; обновлены README, SVG-баннер, release notes и заголовок будущего GitHub Release. Имена XEX и Title ID оставлены без изменений.
+- 0051 (2026-12-11) — Название проекта обновлено до `Super Mario All-Stars for Xbox 360 (FREEBOOT/RUS)`; синхронизированы README, SVG-баннер, пакетная инструкция, release notes и заголовок будущего GitHub Release. Технические требования RGH/FREEBOOT/JTAG сохранены.

@@ -1,13 +1,14 @@
 <div align="center">
 
-<img src="docs/assets/smas-xbox360-banner.svg" alt="Super Mario All-Stars for Xbox 360 (FREEBOOT/RGH)" width="100%">
+<img src="docs/assets/smas-xbox360-banner.svg" alt="Super Mario All-Stars for Xbox 360 (FREEBOOT/RUS)" width="100%">
 
-# Super Mario All-Stars for Xbox 360 (FREEBOOT/RGH)
+# Super Mario All-Stars for Xbox 360 (FREEBOOT/RUS)
 
-**The classic four-game collection, brought to Xbox 360 FREEBOOT/RGH homebrew.**
+**The classic four-game collection, brought to Xbox 360 FREEBOOT/RUS homebrew.**
 
 [![Platform](https://img.shields.io/badge/Platform-Xbox%20360-107C10?style=for-the-badge&logo=xbox)](https://www.xbox.com/)
-[![Target](https://img.shields.io/badge/Target-FREEBOOT%2FRGH%20%2F%20JTAG-263b78?style=for-the-badge)](#requirements)
+[![Edition](https://img.shields.io/badge/Edition-FREEBOOT%2FRUS-cb8b35?style=for-the-badge)](#project-status)
+[![Compatibility](https://img.shields.io/badge/Compatibility-RGH%20%2F%20JTAG-263b78?style=for-the-badge)](#requirements)
 [![Build](https://img.shields.io/badge/Output-.XEX-f2c14e?style=for-the-badge)](#installation)
 [![Version](https://img.shields.io/badge/Project-v1.0-cb8b35?style=for-the-badge)](#project-status)
 
@@ -17,7 +18,7 @@
 
 ## ✦ Project overview
 
-An unofficial Xbox 360 port of Darhkfox's **Super Mario All-Stars PC port v1.1.1**, designed to run as a native homebrew `.xex` title on consoles running **FREEBOOT/RGH or JTAG**.
+The **FREEBOOT/RUS edition** is an unofficial Xbox 360 port of Darhkfox's **Super Mario All-Stars PC port v1.1.1**, designed to run as a native homebrew `.xex` title on consoles running **RGH/FREEBOOT or JTAG**.
 
 The port brings the collection's four games, launcher and expanded feature set to real hardware. It uses the original project's portable game and emulation code with a dedicated Xbox 360 platform layer.
 

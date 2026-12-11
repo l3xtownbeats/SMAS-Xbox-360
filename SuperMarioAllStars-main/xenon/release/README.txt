@@ -1,4 +1,4 @@
-SUPER MARIO ALL-STARS FOR XBOX 360 (RGH/JTAG)
+SUPER MARIO ALL-STARS FOR XBOX 360 (FREEBOOT/RUS)
 Version 1.0
 
 An unofficial port of the Super Mario All-Stars PC port (by Darhkfox, v1.1.1) to
