@@ -298,8 +298,9 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
   using clock = std::chrono::steady_clock;
   const int N = (int)cards_.size();
 #ifdef SMAS_XENON
-  // Keep the selected preview's soundtrack clear of cover capture and hidden-console work.
-  const bool allowBackgroundWork = !(sound && sel_ < N) && audio.queuedFrames() == 0;
+  // The All-Stars cartridge supplies one shared music stream. Let background previews advance only while
+  // the output queue has healthy headroom, so visual work cannot starve the audio device.
+  const bool allowBackgroundWork = !sound || !audio.ok() || audio.queuedFrames() > 4096;
   if (allowBackgroundWork) runCoverMaker();
 #else
   const bool allowBackgroundWork = true;
@@ -325,16 +326,17 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
     }
     p.snes->ppu.skipRender = !p.ready;
   }
-  int want = sound && sel_ < N && prev_[cards_[sel_]].ready ? cards_[sel_] : -1;
 #ifdef SMAS_XENON
-  // The selected preview is a second running SNES console. Give its music a deeper
-  // queue to absorb variable frame time; restore the configured latency on exit.
-  audio.setPreviewBuffering(want >= 0);
-#endif
+  // The soundtrack belongs to the cartridge, not to a card. Never switch sources or flush on card selection.
+  audio.setPreviewBuffering(sound);
+  soundCard_ = -1;
+#else
+  int want = sound && sel_ < N && prev_[cards_[sel_]].ready ? cards_[sel_] : -1;
   if (want != soundCard_) {
     audio.flush();
     soundCard_ = want;
   }
+#endif
   // Four consoles drawing every frame made the launcher slow (144 Hz
   // displays, phones). Drawing a picture is most of a frame's work: the
   // chosen card runs and draws every frame, with its sound; the others run
@@ -361,10 +363,12 @@ void Launcher::runPreviews(int frames, bool sound, Audio& audio, double refreshH
       p.snes->ppu.skipRender = !draw;
       stepPreview(p);
       if (draw) p.fresh = true;
+#ifndef SMAS_XENON
       if (chosen == soundCard_ && !buf_.empty()) {
         for (int16_t& s : buf_) s = (int16_t)(s * 0.55f);  // (quieter than the game)
         audio.push(buf_.data(), buf_.size() / 2, Snes::kSampleRate);
       }
+#endif
     }
   }
 #ifdef SMAS_XENON
@@ -457,8 +461,8 @@ void Launcher::drawBackground(Menu& menu, float W, float H) {
     }
   }
   const float horizon = std::round(H * 0.6f);
-  const ColorF skyTop = argb(0xFF070F2C), skyLow = argb(0xFF1D3B88), floorDark = argb(0xFF132A63),
-               floorLight = argb(0xFF3459B2);
+  const ColorF skyTop = argb(0xFF070A17), skyLow = argb(0xFF111A35), floorDark = argb(0xFF0C1429),
+               floorLight = argb(0xFF1B2B50);
   if (bgW_ != W || bgH_ != H) {  // (the floor fits the window)
     releaseBackground();
     bgW_ = W;
@@ -496,9 +500,17 @@ void Launcher::drawBackground(Menu& menu, float W, float H) {
     star_ = cv->makeShape(pts, {10});
   }
 
+  cv->fillGradient(rectF(0, 0, W, H), skyTop, floorDark);
   cv->fillGradient(rectF(0, 0, W, horizon), skyTop, skyLow);
   cv->fillRect(rectF(0, horizon, W, H), floorDark);
-  if (floor_) cv->fillShape(floor_, floorLight);
+  if (floor_) cv->fillShape(floor_, withA(floorLight, 0.62f));
+  // Soft ambient pools and fine orbital rings: a modern dark stage behind the four game cards.
+  cv->fillRound(rectF(W * 0.10f, H * 0.10f, W * 0.90f, H * 0.68f), H * 0.28f,
+                colorF(0.16f, 0.20f, 0.42f, 0.075f));
+  cv->strokeEllipse(W * 0.50f, H * 0.42f, W * 0.43f, H * 0.53f,
+                    std::max(1.0f, H / 900.0f), colorF(0.40f, 0.53f, 0.88f, 0.075f));
+  cv->strokeEllipse(W * 0.50f, H * 0.42f, W * 0.35f, H * 0.43f,
+                    std::max(1.0f, H / 1200.0f), colorF(0.91f, 0.72f, 0.29f, 0.055f));
   // (the floor fades into the haze at the horizon)
   const float fogEnd = horizon + (H - horizon) * 0.7f;
   cv->fillGradient(rectF(0, horizon, W, fogEnd), skyLow, withA(skyLow, 0.0f));
@@ -683,8 +695,9 @@ void Launcher::draw(Menu& menu, int w, int h) {
              argb(0xFF3A1D0E), kAlignCenter, kParaCenter);
     updateHit_ = r;
   }
-  text(W * 0.5f, ty0, std::string("Super Nintendo classics  \xE2\x80\xA2  ") + kEdition + "  \xE2\x80\xA2  v" + version_, fBody, false,
-       argb(0xFF9AA4BA), 1, 1.0f, true);
+  text(W * 0.5f, ty0, std::string("FOUR CLASSICS  \xE2\x80\xA2  ONE COLLECTION  \xE2\x80\xA2  ") +
+                           kEdition + "  \xE2\x80\xA2  v" + version_, fBody, false,
+       argb(0xFFB5C0D7), 1, 1.0f, true);
   ty0 += lh(fBody);
 
   // Cards
@@ -725,11 +738,18 @@ void Launcher::draw(Menu& menu, int w, int h) {
     ColorF c = gameAccent(ci.game);
     float rad = H * 0.02f;
     if (an > 0.01f) {
-      float glow = H * 0.012f * an;
-      menu.fillRound(rectF(r.left - glow, r.top - glow, r.right + glow, r.bottom + glow), rad + glow,
-                     withA(c, 0.25f * an));
+      const float halo = H * 0.024f * an;
+      menu.fillRound(rectF(r.left - halo, r.top - halo, r.right + halo, r.bottom + halo),
+                     rad + halo, withA(c, 0.10f * an));
+      const float glow = H * 0.010f * an;
+      menu.fillRound(rectF(r.left - glow, r.top - glow, r.right + glow, r.bottom + glow),
+                     rad + glow, withA(c, 0.30f * an));
     }
-    menu.fillRound(r, rad, argb(0xFF141824));
+    menu.fillRound(r, rad, argb(0xFF0B1020));
+    menu.fillRound(rectF(r.left + 1.5f, r.top + 1.5f, r.right - 1.5f, r.bottom - 1.5f),
+                   rad * 0.92f, argb(0xFF171F32));
+    cv->fillGradient(rectF(r.left + rad, r.top + rad * 0.25f, r.right - rad, r.top + rad * 0.9f),
+                     withA(c, 0.22f + 0.18f * an), withA(c, 0.015f));
     float pw = rw - rad * 1.2f;
     RectF pr = rectF(r.left + rad * 0.6f, r.top + rad * 0.6f, 0, 0);
     pr.right = pr.left + pw;
@@ -817,8 +837,34 @@ void Launcher::draw(Menu& menu, int w, int h) {
         y += lh(fSmall, bs);
       }
     }
+    // A cinematic fade keeps labels readable over live gameplay and box art.
+    cv->pushClip(pr);
+    cv->fillGradient(rectF(pr.left, pr.top, pr.right, pr.bottom),
+                     colorF(0.015f, 0.025f, 0.055f, 0.015f),
+                     colorF(0.010f, 0.016f, 0.035f, 0.55f));
+    cv->popClip();
+    const float pillH = std::max(H * 0.021f, lh(fSmall) * 0.82f);
+    const float pillPad = pillH * 0.34f;
+    const std::string gameNo = cards_[i] == kAllStars ? "ALL-STARS" : "0" + std::to_string(cards_[i] + 1);
+    const std::string state = !haveRom_ ? "ROM NEEDED" : pv.ready ? "LIVE" : "LOADING";
+    const float badgeFs = fSmall * 0.68f;
+    const float leftW = measure(gameNo, badgeFs, true, true) + pillPad * 2.0f;
+    const float rightW = measure(state, badgeFs, true, true) + pillPad * 2.0f;
+    const float pillY = pr.top + rad * 0.72f;
+    const RectF leftPill = rectF(pr.left + rad * 0.62f, pillY,
+                                 pr.left + rad * 0.62f + leftW, pillY + pillH);
+    const RectF rightPill = rectF(pr.right - rad * 0.62f - rightW, pillY,
+                                  pr.right - rad * 0.62f, pillY + pillH);
+    menu.fillRound(leftPill, pillH * 0.5f, colorF(0.015f, 0.025f, 0.06f, 0.84f));
+    menu.outlineRound(leftPill, pillH * 0.5f, std::max(1.0f, H / 1100.0f), withA(c, 0.85f));
+    text(leftPill.left + pillPad, leftPill.top, gameNo, badgeFs, true, lerp(c, colorF(1, 1, 1), 0.22f), 0, 1.0f, true);
+    menu.fillRound(rightPill, pillH * 0.5f, colorF(0.015f, 0.025f, 0.06f, 0.84f));
+    menu.outlineRound(rightPill, pillH * 0.5f, std::max(1.0f, H / 1100.0f), withA(pv.ready ? colorF(0.25f, 0.92f, 0.67f) : c, 0.72f));
+    text(rightPill.left + pillPad, rightPill.top, state, badgeFs, true,
+         pv.ready ? colorF(0.43f, 0.96f, 0.73f) : argb(0xFFD8E0F0), 0, 1.0f, true);
+
     float ty = pr.bottom + rad * 0.7f;
-    text(cx, ty, ci.title, fTitle, true, an > 0.5f ? c : argb(0xFFE6E9F0), 1, titleFs);
+    text(cx, ty, ci.title, fTitle, true, an > 0.5f ? lerp(c, colorF(1, 1, 1), 0.12f) : argb(0xFFE6EAF4), 1, titleFs);
     ty += lh(fTitle, titleFs) * 0.95f;
     float sfs = std::min(1.0f, rw * 0.94f / std::max(1.0f, measure(ci.subtitle, fSmall, false, true)));
     text(cx, ty, ci.subtitle, fSmall, false, argb(0xFF9AA4BA), 1, sfs, true);
@@ -829,8 +875,12 @@ void Launcher::draw(Menu& menu, int w, int h) {
          metaScale, true);
     ty += lh(fSmall) * 1.1f;
     if (haveRom_) text(cx, ty, romLine, fSmall, false, exact_ ? argb(0xFF6FCF8A) : argb(0xFFF0B060), 1, romFs);
-    menu.outlineRound(r, rad, std::max(1.5f, H / 400.0f) * (0.5f + an),
-                      withA(an > 0.01f ? c : argb(0xFF2A3040), 0.6f + 0.4f * an));
+    menu.outlineRound(r, rad, std::max(1.5f, H / 500.0f) * (0.65f + an),
+                      withA(an > 0.01f ? c : argb(0xFF65728B), 0.38f + 0.58f * an));
+    const float railH = std::max(2.0f, H / 420.0f);
+    menu.fillRound(rectF(r.left + rad * 0.8f, r.bottom - railH - rad * 0.32f,
+                         r.right - rad * 0.8f, r.bottom - rad * 0.32f),
+                   railH * 0.5f, withA(c, 0.20f + 0.80f * an));
   }
 
   // Buttons, in the menus' style: Storybook's cream pills outlined in brown

@@ -290,10 +290,13 @@ void App::launchGame(GameId g) {
   }
   rewind.clear();
 #ifdef SMAS_XENON
-  // Leave the launcher's deeper preview queue before starting the game.
+  // Leave the launcher's shared soundtrack queue before starting the game.
   audio.setPreviewBuffering(false);
 #endif
   audio.flush();
+#ifdef SMAS_XENON
+  launcherMusicActive = false;
+#endif
   achNewRun(cfg.achievements);
   applyConfig();
   if (!test.on && test.runSeconds <= 0) cfg.save(configPath);
@@ -318,6 +321,9 @@ void App::returnToLauncher() {
   game->cancelWarps();
   rewind.clear();
   audio.flush();
+#ifdef SMAS_XENON
+  launcherMusicActive = false;
+#endif
   menu.closeAll();
   launcher.selectGame(playing);
   inLauncher = true;
@@ -393,8 +399,36 @@ void App::frameLauncher(double dt, int gameFrames) {
   }
   if (menuOpen && !menu.open()) cfg.save(configPath);
   if (snes) music.update(dt, menu.open());
-  // (the chosen card's sound, not under a menu page: the music player's there)
+#ifdef SMAS_XENON
+  // One persistent music source for all four game cards: the already-loaded All-Stars cartridge.
+  // It keeps running at the SNES frame rate with rendering disabled; card changes never switch or flush audio.
+  const bool sharedMusic = snes && game && !menu.open() && !(cfg.muteUnfocused && !focused) && cfg.musicVolume > 0;
+  audio.setPreviewBuffering(sharedMusic);
+  if (sharedMusic) {
+    snes->input[0] = snes->input[1] = 0;
+    snes->apu.dsp.musicGain = cfg.musicVolume * 256 / 100;
+    snes->apu.dsp.sfxGain = 0;  // only the shared cartridge music, never per-card effects
+    if (snes->msu)
+      snes->msu->setGain(cfg.msuVolume / 100.0f * cfg.musicVolume / 100.0f);
+    snes->ppu.skipRender = true;
+    for (int f = 0; f < gameFrames; f++) {
+      game->beforeFrame();
+      snes->runFrame();
+      game->afterFrame();
+      audioBuf.clear();
+      snes->takeAudio(audioBuf);
+      if (!audioBuf.empty()) audio.push(audioBuf.data(), audioBuf.size() / 2, Snes::kSampleRate);
+    }
+    snes->ppu.skipRender = false;
+  } else if (launcherMusicActive) {
+    // Stop cleanly when opening a launcher page or muting an unfocused console.
+    audio.flush();
+  }
+  launcherMusicActive = sharedMusic;
+  launcher.runPreviews(gameFrames, sharedMusic, audio, pacing.hz);
+#else
   launcher.runPreviews(gameFrames, !menu.open() && !(cfg.muteUnfocused && !focused), audio, pacing.hz);
+#endif
 }
 
 // Black frame insertion's state, beside its switch.
@@ -746,8 +780,12 @@ void App::applyConfig() {
     snes->apu.dsp.musicGain = cfg.musicVolume * 256 / 100;
     snes->apu.dsp.sfxGain = cfg.sfxVolume * 256 / 100;
   }
-  // Keep launcher card preview SFX, but suppress its background music.
-  launcher.setGains(0, cfg.sfxVolume * 256 / 100);
+#ifdef SMAS_XENON
+  // The card previews are visual only. One shared soundtrack is rendered by the main cartridge instance.
+  launcher.setGains(0, 0);
+#else
+  launcher.setGains(cfg.musicVolume * 256 / 100, cfg.sfxVolume * 256 / 100);
+#endif
   // (a music pack's songs are music too: its own volume, times the music's)
   if (snes && snes->msu) snes->msu->setGain(cfg.msuVolume / 100.0f * cfg.musicVolume / 100.0f);
   music.setMsuGain(cfg.msuVolume / 100.0f);
@@ -2258,16 +2296,6 @@ void App::frame(double dt, int gameFrames) {
       for (uint64_t& ns : snes->ppu.profNs) ns = 0;
 #endif
       game->beforeFrame();
-      // The All-Stars cartridge title and game-select menu are silent.
-      // Preserve SFX and restore configured music in the actual games.
-      const bool silentAllStarsMenu = game->current() == GameId::Menu;
-      snes->apu.dsp.musicGain =
-          silentAllStarsMenu ? 0 : cfg.musicVolume * 256 / 100;
-      // Silence an optional MSU-1 menu track too; restore its gain in-game.
-      if (snes->msu) {
-        snes->msu->setGain(silentAllStarsMenu ? 0.0f :
-                           cfg.msuVolume / 100.0f * cfg.musicVolume / 100.0f);
-      }
       snes->runFrame();
       game->afterFrame();
 #ifdef SMAS_XENON

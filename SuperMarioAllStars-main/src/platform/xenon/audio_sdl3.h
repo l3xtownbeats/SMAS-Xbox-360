@@ -23,7 +23,9 @@ public:
   // Keep a deeper queue only for that preview; the configured game latency is restored afterwards.
   void setPreviewBuffering(bool active) {
     previewBuffering_ = active;
-    latencyMs_ = active && configuredLatencyMs_ < 128 ? 128 : configuredLatencyMs_;
+    // Music is non-interactive in the launcher: keep ~192 ms of headroom so
+    // occasional preview-render spikes do not break up the shared soundtrack.
+    latencyMs_ = active && configuredLatencyMs_ < 192 ? 192 : configuredLatencyMs_;
   }
   void flush();
   void setPaused(bool paused);

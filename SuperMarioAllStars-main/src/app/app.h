@@ -69,6 +69,9 @@ struct App {
   // Launcher; the game's console isn't run meanwhile.
   Launcher launcher;
   bool inLauncher = false;
+#ifdef SMAS_XENON
+  bool launcherMusicActive = false;
+#endif
   GameId playing = GameId::SMB1;  // the game last started from it
   bool menuHintShown = false;
   std::vector<uint8_t> romData;
