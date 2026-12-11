@@ -1,148 +1,167 @@
-# Super Mario All-Stars for Xbox 360 (RGH)
+<div align="center">
 
-A port of the [PC port of *Super Mario All-Stars*](SuperMarioAllStars-main/README.md) (by Darhkfox, v1.1.1) to an
-**Xbox 360 with RGH/JTAG**, as a `.xex` title launched from the dashboard (Aurora, FSD...).
+<img src="docs/assets/smas-xbox360-banner.svg" alt="Super Mario All-Stars — Xbox 360 Edition" width="100%">
 
-The project **contains no cartridge data**: the game runs from your own ROM. This is an unofficial fan project, not
-affiliated with or endorsed by Nintendo; *Super Mario* and related names are trademarks of Nintendo. Please do not ask
-for, or share, ROM files.
+# SUPER MARIO ALL-STARS · XBOX 360 EDITION
 
-> The rest of the documentation (`AGENTS.md`, `docs/`, `runs/`) is in Spanish.
+**The classic four-game collection, brought to Xbox 360 homebrew.**
 
-## Status: version 1.0
+[![Platform](https://img.shields.io/badge/Platform-Xbox%20360-107C10?style=for-the-badge&logo=xbox)](https://www.xbox.com/)
+[![Target](https://img.shields.io/badge/Target-RGH%20%2F%20JTAG-263b78?style=for-the-badge)](#requirements)
+[![Build](https://img.shields.io/badge/Output-.XEX-f2c14e?style=for-the-badge)](#installation)
+[![Version](https://img.shields.io/badge/Project-v1.0-cb8b35?style=for-the-badge)](#project-status)
 
-Everything the PC port has, on a physical console, except what a console can't have:
+</div>
 
-- the launcher, the four games and the All-Stars menu, with battery saves;
-- the whole pause menu: save states, Level Select, Cheats, Sound Select, Music Player, Options, Credits;
-- true widescreen, colour filters and palettes, two-player co-op (SMB1, The Lost Levels, SMB3);
-- rewind and fast forward, and the game's 82 achievements with their in-game banner.
+---
 
-**Performance on the console:** 60 fps in 4:3 in the four games. In widescreen, SMB1, The Lost Levels, SMB2 and SMB3
-reach 60 (about 14.5-15 ms per frame). SMB1 co-op in widescreen sits at the limit (about 16 ms) and may drop a frame
-now and then. SMB3 co-op and the SMB3 battle game in widescreen are the least smooth.
+## ✦ Project overview
 
-**Not in this version:** native Xbox 360 achievements (plan in [`docs/ACHIEVEMENTS_X360.md`](docs/ACHIEVEMENTS_X360.md)).
+An unofficial Xbox 360 port of Darhkfox's **Super Mario All-Stars PC port v1.1.1**, designed to run as a native homebrew `.xex` title on consoles with **RGH/JTAG**.
 
-**Known limitations**
+The port brings the collection's four games, launcher and expanded feature set to real hardware. It uses the original project's portable game and emulation code with a dedicated Xbox 360 platform layer.
 
-- Save states are not compatible with the PC version (different byte order). Battery saves, settings and PNGs are.
-- The *Super Mario All-Stars + Super Mario World* ROM is not supported.
-- No keyboard, file picker, slang shaders, window modes or network features.
+> **No game ROM or Nintendo assets are included.** You must provide your own legally obtained compatible ROM.
 
-Full roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+## ◆ At a glance
 
-## Installing
-
-You need an Xbox 360 with RGH/JTAG, a homebrew dashboard and your own *Super Mario All-Stars (USA)* ROM (`.sfc`,
-2 MiB, CRC32 `925637C7`).
-
-1. Make a folder on the console's drive or on a USB drive and copy `SuperMarioAllStars.xex` into it.
-2. Copy the ROM into the same folder or into a `roms\` folder inside it. Any file name works; the game checks the
-   contents.
-3. Launch the `.xex`. The game creates `saves\`, `smas_port.ini`, `achievements.ini` and its logs beside it.
-
-Optional: a `covers\` folder (`smb1`, `lostlevels`, `smb2`, `smb3`, `allstars`, `background` as `.png` or `.jpg`) and
-an `msu\` folder for MSU-1 music. The release package's [`README.txt`](SuperMarioAllStars-main/xenon/release/README.txt)
-says the same for players.
-
-## Controls
-
-Up to four controllers.
-
-| Action | How |
+| Specification | Details |
 |---|---|
-| Pause menu | Back |
-| Save / load state | Back + RB / Back + LB (Options > Hotkeys) |
-| Rewind / fast forward | LT / RT |
-| 4:3 ↔ widescreen | Click the right stick |
-| Pause | Guide button |
-| Quit to the dashboard | Hold Back + LB + RB for 3 s, or Quit in the launcher |
+| Target platform | Xbox 360 |
+| Console environment | RGH / JTAG |
+| Executable | `SuperMarioAllStars.xex` |
+| Title ID | `534D4153` |
+| Display name | Super Mario All-Stars |
+| Graphics | vulkan4xenon |
+| Platform SDK | xsdk |
+| Input / audio | SDL 3 · SDL-xenon |
+| Main loop | 59.94 Hz |
+| Rendering target | 720p |
+| Project version | 1.0 |
+| Source language | C++ |
 
-## How the port differs from the PC version
+## ★ Included features
 
-The games, the emulation core, the achievements, the widescreen and co-op hooks, cheats, level select and music player
-are **the same code**. The port changes shared code only inside `#if` blocks, with the original in the `#else`, so PC
-and Android stay as upstream. What it adds:
+- **Four games:** Super Mario Bros., The Lost Levels, Super Mario Bros. 2 and Super Mario Bros. 3.
+- **Collection launcher:** game cards, previews, covers and a console-native interface.
+- **Full pause menu:** save states, Level Select, Cheats, Sound Select, Music Player, Options and Credits.
+- **Modern display options:** true widescreen, game filters and colour palettes.
+- **Co-op:** two-player support in SMB1, The Lost Levels and SMB3.
+- **Convenience features:** rewind, fast-forward, battery saves and per-game save states.
+- **82 in-game achievements**, with their original in-game banners.
 
-- a native title (ID `534D4153`, "Super Mario All-Stars", with an XDBF like a retail game's);
-- a platform layer in `SuperMarioAllStars-main/src/platform/xenon/`: video and the app's `Canvas` on vulkan4xenon,
-  audio and controllers on SDL3, a main loop at 59.94 Hz;
-- controller-only hotkeys, a save-slot screen with per-game states, Save & Quit to the launcher, covers cut from the
-  ROM, and the game filters as 26 precompiled shader variants;
-- performance work for the in-order 3.2 GHz PowerPC: a fast PPU identical frame by frame to the original
-  (`SMAS_PPU_FAST`), drawing on two hardware threads, page-based CPU reads (`SMAS_CPU_FAST`), rewind on another
-  thread ([`docs/PERFORMANCE.md`](docs/PERFORMANCE.md));
-- fixes for bugs found in upstream (`SMAS_PORT_FIXES`, [`docs/UPSTREAM.md`](docs/UPSTREAM.md)).
+## ⚡ Performance
 
-## Building
+Measured on physical Xbox 360 hardware:
 
-Everything builds in **WSL (Ubuntu)** from a PowerShell at the repository root, with relative paths (not Git Bash,
-which rewrites them). You need:
+| Mode | Reported performance |
+|---|---:|
+| 4:3 — all four games | 60 FPS |
+| Widescreen — SMB1 | 60 FPS |
+| Widescreen — The Lost Levels | 60 FPS |
+| Widescreen — SMB2 | 60 FPS |
+| Widescreen — SMB3 | 60 FPS |
+| Widescreen co-op / SMB3 battle | Some demanding scenes may fall below 60 FPS |
 
-- GCC 15, binutils and newlib for `powerpc-xsdk-elf` in `xsdk-gcc` in the WSL home (`xsdk-main/docs/GETTING_STARTED.md`);
-- `cmake`, `ninja`, `make`, `python3`, `g++`, and for the byte-order checks `qemu-ppc` and `powerpc-linux-gnu-g++`;
-- the external repositories `xsdk-main/`, `vulkan4xenon-main/` and `SDL-xenon-xenon/` beside this README (not
-  versioned here).
+Performance figures are hardware test results, not a guarantee for every scene or console configuration. For the most demanding widescreen co-op and SMB3 battle scenes, 4:3 is the smoother option.
+
+## 🎮 Controls
+
+| Action | Controller |
+|---|---|
+| Open / close pause menu | Back |
+| Save state | Back + RB |
+| Load state | Back + LB |
+| Rewind / fast-forward | LT / RT |
+| Switch 4:3 / widescreen | Click right stick |
+| Pause emulation | Guide |
+| Return to dashboard | Hold Back + LB + RB for 3 seconds, or use Quit in the launcher |
+
+Hotkeys can be remapped in **Options → Hotkeys**. Up to four controllers are supported by the platform layer.
+
+## Installation
+
+### Requirements
+
+- Xbox 360 with RGH or JTAG.
+- Aurora, Freestyle Dash (FSD), or another homebrew dashboard.
+- Your own **Super Mario All-Stars (USA)** ROM:
+  - Format: `.sfc` or `.smc`
+  - Size: 2 MiB
+  - Expected CRC32: `925637C7`
+
+### Setup
+
+1. Create a game folder on the console's storage device or a USB drive.
+2. Copy `SuperMarioAllStars.xex` into that folder.
+3. Place your compatible ROM beside the executable, or inside a `roms/` subfolder.
+4. Launch `SuperMarioAllStars.xex` from your dashboard.
+
+The game creates its save data, settings and logs beside the executable. Optional `covers/` and `msu/` folders can be used for custom covers and MSU-1 music.
+
+## 🧰 Build from source
+
+The supported build environment is **WSL (Ubuntu)**, launched from PowerShell at the repository root. The build uses these external projects alongside this repository:
+
+- [xsdk](https://github.com/xenosworks/xsdk) — Xbox 360 SDK, toolchain and XEX packaging.
+- [vulkan4xenon](https://github.com/xenosworks/vulkan4xenon) — Vulkan 1.0 graphics layer for Xenon.
+- [SDL-xenon](https://github.com/xenosworks/SDL-xenon) — controller and audio platform support.
+
+Required tools include GCC 15 / binutils / newlib for `powerpc-xsdk-elf`, CMake, Ninja, Make, Python 3 and the PowerPC test utilities documented in [AGENTS.md](AGENTS.md).
+
+Build dependencies in order:
 
 ```powershell
 wsl.exe -d Ubuntu --exec bash -c 'cd xsdk-main && make'
-```
-
-```powershell
 wsl.exe -d Ubuntu --exec bash -c 'cd vulkan4xenon-main && make XSDK=../xsdk-main'
-```
-
-```powershell
 wsl.exe -d Ubuntu --exec bash -c 'cd SDL-xenon-xenon && cmake -S. -Bbuild-xsdk -GNinja -DCMAKE_TOOLCHAIN_FILE=$PWD/../xsdk-main/cmake/xsdk.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build-xsdk'
-```
-
-```powershell
 wsl.exe -d Ubuntu --exec bash -c 'cmake -S SuperMarioAllStars-main/xenon -B build-xenon -GNinja -DCMAKE_TOOLCHAIN_FILE=$PWD/xsdk-main/cmake/xsdk.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build-xenon --target SuperMarioAllStars'
 ```
 
-The release package (the `.xex`, `README.txt` and `THIRD_PARTY_NOTICES.txt`, plus a `.zip`) goes to
-`build-xenon/release/`:
-
-```powershell
-wsl.exe -d Ubuntu --exec bash -c 'bash SuperMarioAllStars-main/xenon/release/make_release.sh 1.0'
-```
-
-A GitHub release carries only the `.xex`, with the English notes in `SuperMarioAllStars-main/xenon/release/notes/`.
-`publish_release.sh` makes it with `gh` from Git Bash, as a draft unless given `--publish` (GitHub Actions can't
-build the `.xex`: the toolchain and the SDKs aren't in the repository):
+For a distributable package, run the documented release packager:
 
 ```bash
-bash SuperMarioAllStars-main/xenon/release/publish_release.sh 1.0
+bash SuperMarioAllStars-main/xenon/release/make_release.sh 1.0
 ```
 
-Shaders, test titles and compiler flags: [`AGENTS.md`](AGENTS.md) §3.
+See [AGENTS.md](AGENTS.md) for the complete build sequence, compiler setup, testing requirements and repository rules.
 
-## Testing
+## Project status
 
-Only the physical console closes a milestone.
+**Version 1.0 — feature milestone completed.** The project documentation records a physical-console installation test and the completed core port milestone.
 
-1. **Byte order** (no console): `SuperMarioAllStars-main/xenon/qemu/compare.sh` runs the same four-game script with
-   `smastool` on x86 and on big-endian PowerPC under `qemu-ppc` and compares memory and framebuffer hashes;
-   `compare_ppu.sh` compares the fast PPU frame by frame. See [`docs/ENDIANNESS.md`](docs/ENDIANNESS.md).
-2. **Xenia** (`XSDK Xenia/`): a smoke test only, not valid for performance.
-3. **The console**: each test is a folder in [`runs/`](runs/README.md) with its `run.md` and the logs it returned.
+The latest source change after that milestone is documented in [CHANGELOG](docs/CHANGELOG.md). Changes that still require a fresh build or console test are identified as such; they are not represented as verified release binaries.
 
-## Working in this repository
+### Known limitations
 
-Read [`AGENTS.md`](AGENTS.md) first. In short: one task is one commit and one note in [`docs/tasks/`](docs/tasks/)
-(indexed in [`docs/CHANGELOG.md`](docs/CHANGELOG.md)); each test is a folder in `runs/`; no absolute paths anywhere;
-never commit the ROM, saves or builds; SDL-xenon is not modified. The work was done with AI agents following
-`AGENTS.md`.
+- Save states are not compatible with the PC version. Battery saves and settings are compatible.
+- The *Super Mario All-Stars + Super Mario World* ROM is not supported.
+- No keyboard, file picker, network features, window modes or slang shaders.
+- Native Xbox 360 dashboard achievements are not included; the game's 82 internal achievements work.
 
-## Licenses and credits
+## 🧪 Testing and engineering
 
-- The Xbox 360 port is by **Ttano**, under the MIT licence ([`LICENSE`](LICENSE)).
-- The PC port is by **Darhkfox** (MIT, [`SuperMarioAllStars-main/LICENSE`](SuperMarioAllStars-main/LICENSE)).
-- **xsdk** and **vulkan4xenon** (MIT, with libxenon and Xenia code under the 3-clause BSD licence inside xsdk),
-  **SDL 3** (zlib), the **DejaVu Sans** (Bitstream Vera licence) and **Luckiest Guy** (Apache 2.0) fonts, and
-  **stb_truetype** / **stb_image** (public domain) go into the `.xex`. Their notices are in
-  [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt), which `make_release.sh` builds from each project's own licence
-  files.
-- *Super Mario All-Stars* and its characters are the property of Nintendo. This repository contains no ROMs or data
-  extracted from them.
+Only a **physical Xbox 360** closes a hardware milestone. The repository keeps console test records in [runs/](runs/README.md).
+
+- [Roadmap](docs/ROADMAP.md)
+- [Performance notes](docs/PERFORMANCE.md)
+- [Endianness and cross-platform checks](docs/ENDIANNESS.md)
+- [Upstream changes](docs/UPSTREAM.md)
+- [Xbox 360 achievements plan](docs/ACHIEVEMENTS_X360.md)
+- [Task changelog](docs/CHANGELOG.md)
+
+## Credits & legal
+
+- **Xbox 360 port:** Ttano — MIT License.
+- **PC port:** Darhkfox — MIT License.
+- **Platform stack:** xsdk, vulkan4xenon and SDL 3; see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) for bundled third-party notices.
+
+This is an unofficial fan-made project. It is not affiliated with, sponsored by, or endorsed by Nintendo. *Super Mario* and related names and characters are trademarks of their respective owner. This repository does not distribute game ROMs or copyrighted game data.
+
+---
+
+<div align="center">
+
+**Built for the Xbox 360 homebrew scene.** ✦
+
+</div>

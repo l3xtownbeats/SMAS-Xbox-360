@@ -115,3 +115,5 @@ Una línea por tarea; el detalle está en `docs/tasks/`.
 - 0047 (2026-11-12) — Run 043: instalación limpia en la consola, el nombre sale en Aurora. Hito 10 cerrado: versión
   1.0.
 - 0048 (2026-12-11) — Launcher y menú general de All-Stars sin música; SFX y música de SMB1, The Lost Levels, SMB2 y SMB3 preservados. Pendiente de compilación y prueba en consola.
+
+- 0049 (2026-12-11) — README rediseñado con presentación visual, ficha técnica, prestaciones, instalación, compilación y limitaciones; banner SVG original en `docs/assets/`.
