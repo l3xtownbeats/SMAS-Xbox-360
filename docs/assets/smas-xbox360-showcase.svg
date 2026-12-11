@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc">
+<title id="title">Super Mario All-Stars Xbox 360 project showcase illustration</title>
+<desc id="desc">An original concept mockup of a widescreen television showing four abstract collection cards with a controller and project feature labels. This is not captured gameplay.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1325"/><stop offset=".5" stop-color="#182a4a"/><stop offset="1" stop-color="#0a1120"/></linearGradient>
+ <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#394d6e"/><stop offset=".4" stop-color="#101a2d"/><stop offset="1" stop-color="#050913"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b3152"/><stop offset="1" stop-color="#10182d"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c2"/><stop offset="1" stop-color="#bf8b45"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="920" rx="34" fill="url(#bg)"/>
+<circle cx="1170" cy="400" r="320" fill="#d1a85d" opacity=".11" filter="url(#shadow)"/>
+<text x="86" y="100" fill="#d9b979" font-family="Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6">THE PROJECT · VISUAL SHOWCASE</text>
+<text x="86" y="158" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="800">One collection. Four worlds. One console.</text>
+<g transform="translate(82 220)">
+ <rect x="0" y="0" width="1110" height="590" rx="34" fill="url(#frame)" stroke="#d4b16f" stroke-opacity=".8" stroke-width="4"/>
+ <rect x="20" y="20" width="1070" height="546" rx="22" fill="url(#screen)" stroke="#9bb3d5" stroke-opacity=".34"/>
+ <text x="58" y="78" fill="#e6c98a" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="4">SUPER MARIO ALL-STARS</text>
+ <text x="58" y="119" fill="#fff" font-family="Arial,sans-serif" font-size="29" font-weight="800">Select a game</text>
+ <text x="1045" y="82" fill="#9eafcb" font-family="Arial,sans-serif" font-size="13" text-anchor="end">XBOX 360 · FREEBOOT / RUS</text>
+ <g transform="translate(58 155)">
+  <g>
+   <rect width="220" height="330" rx="19" fill="#163a4e" stroke="#e1c27e" stroke-width="3"/>
+   <rect x="12" y="12" width="196" height="235" rx="13" fill="#79c8d4"/>
+   <circle cx="162" cy="54" r="27" fill="#ffe18b"/>
+   <path d="M12 204l48-65 41 43 42-73 65 78v60H12z" fill="#5aab78"/>
+   <path d="M12 224l61-36 43 24 33-38 59 44v29H12z" fill="#287656"/>
+   <path d="M33 176h34v34H33zM148 165h36v36h-36z" fill="#d6b77c"/>
+   <text x="110" y="281" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">SUPER MARIO BROS.</text>
+   <text x="110" y="309" font-family="Arial,sans-serif" text-anchor="middle" fill="#b9d1da" font-size="13" letter-spacing="2">WORLD ONE</text>
+  </g>
+  <g transform="translate(242 0)">
+   <rect width="220" height="330" rx="19" fill="#263e61" stroke="#9cb1d1" stroke-opacity=".7" stroke-width="2"/>
+   <rect x="12" y="12" width="196" height="235" rx="13" fill="#b4d7e9"/>
+   <circle cx="162" cy="54" r="25" fill="#fff3ca"/>
+   <path d="M12 205l48-66 44 42 46-73 58 79v60H12z" fill="#94b7cc"/>
+   <path d="M12 224l64-40 42 27 33-39 57 43v32H12z" fill="#668ba8"/>
+   <path d="M34 166h38v38H34zM147 165h34v34h-34z" fill="#eef5fb"/>
+   <text x="110" y="281" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">THE LOST LEVELS</text>
+   <text x="110" y="309" font-family="Arial,sans-serif" text-anchor="middle" fill="#d6e2f0" font-size="13" letter-spacing="2">WORLD TWO</text>
+  </g>
+  <g transform="translate(484 0)">
+   <rect width="220" height="330" rx="19" fill="#4d365d" stroke="#9cb1d1" stroke-opacity=".7" stroke-width="2"/>
+   <rect x="12" y="12" width="196" height="235" rx="13" fill="#efb16e"/>
+   <circle cx="162" cy="54" r="25" fill="#fff0ba"/>
+   <path d="M12 206l48-70 42 43 45-77 61 85v60H12z" fill="#bd7868"/>
+   <path d="M12 224l64-41 42 27 33-38 57 42v33H12z" fill="#81577b"/>
+   <path d="M34 166h38v38H34zM147 165h34v34h-34z" fill="#eed0a4"/>
+   <text x="110" y="281" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">SUPER MARIO BROS. 2</text>
+   <text x="110" y="309" font-family="Arial,sans-serif" text-anchor="middle" fill="#f4d9d3" font-size="13" letter-spacing="2">WORLD THREE</text>
+  </g>
+  <g transform="translate(726 0)">
+   <rect width="220" height="330" rx="19" fill="#344d48" stroke="#9cb1d1" stroke-opacity=".7" stroke-width="2"/>
+   <rect x="12" y="12" width="196" height="235" rx="13" fill="#e6a47b"/>
+   <circle cx="162" cy="54" r="25" fill="#fff0c3"/>
+   <path d="M12 206l48-70 42 42 45-77 61 85v60H12z" fill="#7d9d81"/>
+   <path d="M12 224l64-41 42 27 33-38 57 42v33H12z" fill="#4f7669"/>
+   <path d="M34 166h38v38H34zM147 165h34v34h-34z" fill="#e5d6a5"/>
+   <text x="110" y="281" font-family="Arial,sans-serif" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">SUPER MARIO BROS. 3</text>
+   <text x="110" y="309" font-family="Arial,sans-serif" text-anchor="middle" fill="#d7e4dc" font-size="13" letter-spacing="2">WORLD FOUR</text>
+  </g>
+ </g>
+ <rect x="58" y="513" width="994" height="30" rx="12" fill="#0a1427" stroke="#8495b3" stroke-opacity=".35"/>
+ <text x="78" y="534" fill="#cdd8ea" font-family="Arial,sans-serif" font-size="13">A  Select    B  Back</text>
+ <text x="1030" y="534" fill="#e4c785" font-family="Arial,sans-serif" font-size="13" text-anchor="end">Illustrative UI concept</text>
+</g>
+<g transform="translate(1240 250)">
+ <g fill="#f4d79a"><circle cx="18" cy="18" r="7"/><circle cx="18" cy="18" r="16" fill="none" stroke="#f4d79a" stroke-opacity=".5"/></g>
+ <text x="50" y="24" fill="#f1d9a5" font-family="Arial,sans-serif" font-size="18" font-weight="700">THE FULL COLLECTION</text>
+ <text x="50" y="53" fill="#bfcce0" font-family="Arial,sans-serif" font-size="15">Four games in one launcher</text>
+ <g transform="translate(0 114)">
+  <circle cx="18" cy="18" r="16" fill="#75c5b2" fill-opacity=".15" stroke="#75c5b2"/>
+  <path d="M10 18l6 6 11-13" fill="none" stroke="#a6e2d5" stroke-width="3"/>
+  <text x="50" y="14" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">True widescreen</text>
+  <text x="50" y="40" fill="#aebdd4" font-family="Arial,sans-serif" font-size="14">4:3 and 16:9 play modes</text>
+ </g>
+ <g transform="translate(0 214)">
+  <circle cx="18" cy="18" r="16" fill="#75c5b2" fill-opacity=".15" stroke="#75c5b2"/>
+  <path d="M10 18l6 6 11-13" fill="none" stroke="#a6e2d5" stroke-width="3"/>
+  <text x="50" y="14" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Play your way</text>
+  <text x="50" y="40" fill="#aebdd4" font-family="Arial,sans-serif" font-size="14">Save states, rewind, co-op</text>
+ </g>
+ <g transform="translate(0 314)">
+  <circle cx="18" cy="18" r="16" fill="#75c5b2" fill-opacity=".15" stroke="#75c5b2"/>
+  <path d="M10 18l6 6 11-13" fill="none" stroke="#a6e2d5" stroke-width="3"/>
+  <text x="50" y="14" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Console first</text>
+  <text x="50" y="40" fill="#aebdd4" font-family="Arial,sans-serif" font-size="14">Controller-driven menus</text>
+ </g>
+</g>
+<text x="82" y="872" fill="#899ab6" font-family="Arial,sans-serif" font-size="15" letter-spacing="1">ORIGINAL PROMOTIONAL ILLUSTRATION · NOT AN AUTHENTIC GAMEPLAY CAPTURE</text>
+<rect x="2" y="2" width="1596" height="916" rx="32" fill="none" stroke="#d7b878" stroke-opacity=".42" stroke-width="3"/>
+</svg>
