@@ -2,7 +2,7 @@
 
 <img src="docs/assets/smas-xbox360-banner.svg" alt="Super Mario All-Stars — Xbox 360 Edition" width="100%">
 
-# SUPER MARIO ALL-STARS · XBOX 360 EDITION
+# Super Mario All-Stars for Xbox 360 (RGH)
 
 **The classic four-game collection, brought to Xbox 360 homebrew.**
 
