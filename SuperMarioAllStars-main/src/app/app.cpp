@@ -746,7 +746,8 @@ void App::applyConfig() {
     snes->apu.dsp.musicGain = cfg.musicVolume * 256 / 100;
     snes->apu.dsp.sfxGain = cfg.sfxVolume * 256 / 100;
   }
-  launcher.setGains(cfg.musicVolume * 256 / 100, cfg.sfxVolume * 256 / 100);
+  // Keep launcher card preview SFX, but suppress its background music.
+  launcher.setGains(0, cfg.sfxVolume * 256 / 100);
   // (a music pack's songs are music too: its own volume, times the music's)
   if (snes && snes->msu) snes->msu->setGain(cfg.msuVolume / 100.0f * cfg.musicVolume / 100.0f);
   music.setMsuGain(cfg.msuVolume / 100.0f);
@@ -2257,6 +2258,16 @@ void App::frame(double dt, int gameFrames) {
       for (uint64_t& ns : snes->ppu.profNs) ns = 0;
 #endif
       game->beforeFrame();
+      // The All-Stars cartridge title and game-select menu are silent.
+      // Preserve SFX and restore configured music in the actual games.
+      const bool silentAllStarsMenu = game->current() == GameId::Menu;
+      snes->apu.dsp.musicGain =
+          silentAllStarsMenu ? 0 : cfg.musicVolume * 256 / 100;
+      // Silence an optional MSU-1 menu track too; restore its gain in-game.
+      if (snes->msu) {
+        snes->msu->setGain(silentAllStarsMenu ? 0.0f :
+                           cfg.msuVolume / 100.0f * cfg.musicVolume / 100.0f);
+      }
       snes->runFrame();
       game->afterFrame();
 #ifdef SMAS_XENON
