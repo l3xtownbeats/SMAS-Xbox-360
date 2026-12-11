@@ -53,15 +53,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-ru
-          cp build-xenon/SuperMarioAllStars.xex release-ru/Super Mario All Stars RUS Xbox360.xex
+          cp build-xenon/SuperMarioAllStars.xex "release-ru/Super Mario All Stars RUS Xbox360.xex"
           cp INSTALL_RU.txt release-ru/INSTALL_RU.txt
           cp LICENSE release-ru/LICENSE_XBOX360_PORT.txt
           cp SuperMarioAllStars-main/LICENSE release-ru/LICENSE_PC_PORT.txt
           cp SuperMarioAllStars-main/third_party/fonts/DejaVu-LICENSE.txt release-ru/DEJAVU_FONT_LICENSE.txt
           cp SuperMarioAllStars-main/third_party/fonts/LICENSE.txt release-ru/LUCKIEST_GUY_LICENSE.txt
           (cd release-ru && sha256sum * > SHA256SUMS.txt)
-          (cd release-ru && zip -9 -q -r ../Super Mario All Stars RUS Xbox360.zip .)
-          sha256sum Super Mario All Stars RUS Xbox360.zip
+          (cd release-ru && zip -9 -q -r "../Super Mario All Stars RUS Xbox360.zip" .)
+          sha256sum "Super Mario All Stars RUS Xbox360.zip"
       - name: Upload XEX and installation package
         uses: actions/upload-artifact@v4
         with:
